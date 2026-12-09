@@ -1,0 +1,9 @@
+{
+  "schema_version": "0.1",
+  "dataset": "starter-smoke",
+  "status": "synthetic_contract_fixture_not_benchmark",
+  "records": 3,
+  "sha256": "988d3a5ee6181eeb0447b0a1ef36353bd5ec2b5dd9b7a890c8235506dfd6c4ba",
+  "source": "original synthetic examples; no external source",
+  "split": "smoke_only"
+}

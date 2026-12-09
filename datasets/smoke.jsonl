@@ -1,0 +1,3 @@
+{"id": "EF-001", "category": "reasoning", "prompt": "What is 7 + 8? Return only the number.", "expected": "15", "grader": "exact", "tags": ["synthetic", "arithmetic"]}
+{"id": "EF-002", "category": "format", "prompt": "Return the word READY in uppercase.", "expected": "READY", "grader": "exact", "tags": ["synthetic", "format"]}
+{"id": "EF-003", "category": "structured", "prompt": "Return JSON containing status equal to ok.", "expected": "{\"status\":\"ok\"}", "grader": "json_object", "tags": ["synthetic", "json"]}

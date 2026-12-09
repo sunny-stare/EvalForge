@@ -1,0 +1,3 @@
+include datasets/README.md
+include datasets/manifest.json
+include datasets/smoke.jsonl

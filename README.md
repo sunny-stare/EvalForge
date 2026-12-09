@@ -1,0 +1,40 @@
+# EvalForge
+
+Changing a prompt or model can fix one task while breaking another. EvalForge is a Python CLI for comparing a baseline and a candidate on the same cases and inspecting where their results differ.
+
+The current CLI validates JSONL datasets. The evaluation runner and regression reports are planned.
+
+## Quickstart
+
+From the repository root, create a virtual environment with Python 3.11 or 3.12.
+
+```bash
+python -m venv .venv
+```
+
+Activate it with `source .venv/bin/activate` on macOS or Linux, or `.\.venv\Scripts\Activate.ps1` in PowerShell. Then run:
+
+```bash
+python -m pip install -e .
+python -m evalforge doctor
+python -m evalforge validate datasets/smoke.jsonl
+```
+
+The validator reports three records. The [smoke dataset](datasets/README.md) is a synthetic fixture for file validation.
+
+## Development
+
+```bash
+python -m pip install -e ".[dev]"
+python -m unittest discover -s tests -v
+python -m ruff check .
+python -m build
+```
+
+## Design
+
+The [architecture](docs/ARCHITECTURE.md) describes how the runner will capture responses and pass them to graders. The [evaluation protocol](docs/EVALUATION_PROTOCOL.md) defines paired comparisons, reporting, and known limits.
+
+## License and provenance
+
+The code is [MIT-licensed](LICENSE). Dataset provenance is recorded [with the data](datasets/README.md). Development uses AI assistance, with human review and reproducible checks required.
