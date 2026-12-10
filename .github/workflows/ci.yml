@@ -27,6 +27,9 @@ jobs:
       - run: python -m pip install -e ".[dev]"
       - run: python -m ruff check .
       - run: python -m mypy
+      - name: Intentional failure for main protection verification
+        if: matrix.python == '3.11'
+        run: python -c 'raise SystemExit(1)'
       - run: python -m unittest discover -s tests -v
       - run: python -m evalforge doctor
       - run: python -m evalforge validate datasets/smoke.jsonl
