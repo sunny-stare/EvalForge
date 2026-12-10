@@ -1,6 +1,6 @@
 # Milestone plan — EvalForge
 
-One conversation per milestone, sequential. Estimates are intentionally not deadlines. M00 is bootstrap, M01–M04 are implementation. Scope may change with documented approval.
+Milestones run sequentially. Break the next implementation milestone into 8–15 issues with acceptance criteria. Use one branch, one Codex chat, and one PR per implementation issue. Estimates are intentionally not deadlines. M00 is bootstrap, M01–M04 are implementation. Scope may change with documented approval.
 
 ## M00 — Bootstrap and CI
 Validate the starter, initialize Git if needed, create/push to empty remote only with authorization, verify actual GitHub checks, record state. No feature work.
