@@ -2,7 +2,7 @@
 
 Changing a prompt or model can fix one task while breaking another. EvalForge is a Python CLI for comparing a baseline and a candidate on the same cases and inspecting where their results differ.
 
-The current CLI validates JSONL datasets. The evaluation runner and regression reports are planned.
+The current CLI validates JSONL datasets. The package defines typed case, response, grade, and run metadata contracts for the planned evaluation runner and regression reports.
 
 ## Quickstart
 
