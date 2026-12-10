@@ -28,6 +28,7 @@ The validator reports three records. The [smoke dataset](datasets/README.md) is 
 python -m pip install -e ".[dev]"
 python -m unittest discover -s tests -v
 python -m ruff check .
+python -m mypy
 python -m build
 ```
 

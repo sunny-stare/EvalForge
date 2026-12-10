@@ -26,10 +26,38 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m pip install -e ".[dev]"
       - run: python -m ruff check .
+      - run: python -m mypy
       - run: python -m unittest discover -s tests -v
       - run: python -m evalforge doctor
       - run: python -m evalforge validate datasets/smoke.jsonl
       - run: python -m build
+      - name: Smoke test the installed wheel
+        shell: bash
+        run: |
+          python -m venv "$RUNNER_TEMP/evalforge-smoke"
+          smoke_bin="$RUNNER_TEMP/evalforge-smoke/bin"
+          "$smoke_bin/python" -m pip install --no-index --no-deps dist/*.whl
+          cd "$RUNNER_TEMP"
+          "$smoke_bin/python" - "$smoke_bin/evalforge" "$GITHUB_WORKSPACE/datasets/smoke.jsonl" <<'PY'
+          import json
+          import subprocess
+          import sys
+          import tempfile
+          from pathlib import Path
+
+          cli, fixture = sys.argv[1:]
+          doctor = json.loads(subprocess.check_output([cli, "doctor"], text=True))
+          assert doctor["project"] == "evalforge", doctor
+          result = json.loads(subprocess.check_output([cli, "validate", fixture], text=True))
+          assert result["valid_records"] == 3, result
+          with tempfile.TemporaryDirectory() as tmp:
+              malformed = Path(tmp) / "malformed.jsonl"
+              malformed.write_text("{not json\n", encoding="utf-8")
+              invalid = subprocess.run([cli, "validate", str(malformed)], capture_output=True, text=True)
+          assert invalid.returncode == 2 and "line 1: invalid JSON" in invalid.stderr, invalid
+          assert not invalid.stdout, invalid
+          print("Installed wheel passed doctor, valid fixture, and invalid input checks.")
+          PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: matrix.python == '3.12'
         with:
