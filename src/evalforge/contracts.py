@@ -1,7 +1,7 @@
 """Shared evaluation contracts independent of provider SDKs."""
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Protocol
 
@@ -64,6 +64,13 @@ class RunMetadata:
     provider_version: str | None = None
     model: str | None = None
     model_version: str | None = None
+
+    def __post_init__(self) -> None:
+        for field in ("started_at", "finished_at"):
+            timestamp: datetime = getattr(self, field)
+            if timestamp.utcoffset() is None:
+                raise ValueError(f"{field} requires a timezone")
+            object.__setattr__(self, field, timestamp.astimezone(UTC))
 
 
 class Provider(Protocol):

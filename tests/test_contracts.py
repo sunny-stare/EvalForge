@@ -1,7 +1,7 @@
 import unittest
 from collections.abc import Iterable
 from dataclasses import FrozenInstanceError
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta, timezone
 from typing import cast
 
 from evalforge.contracts import Case, Grade, Grader, GradeStatus, Provider, Response, RunMetadata
@@ -19,6 +19,19 @@ class StubGrader:
 
 
 class ContractTests(unittest.TestCase):
+    def test_run_timestamps_require_timezone_and_normalize_to_utc(self) -> None:
+        local = datetime(2026, 1, 1, 5, tzinfo=timezone(timedelta(hours=5)))
+        naive = local.replace(tzinfo=None)
+        args = ("run-1", "1", "a" * 64, "b" * 64, "replay")
+        with self.assertRaisesRegex(ValueError, "started_at"):
+            RunMetadata(*args, naive, local)
+        with self.assertRaisesRegex(ValueError, "finished_at"):
+            RunMetadata(*args, local, naive)
+        run = RunMetadata(*args, local, local)
+        for timestamp in (run.started_at, run.finished_at):
+            self.assertIs(timestamp.tzinfo, UTC)
+            self.assertEqual(timestamp, datetime(2026, 1, 1, tzinfo=UTC))
+
     def test_protocols_preserve_case_id_and_empty_output(self) -> None:
         case = Case("case-1", "text", "Return an empty string", "", "exact")
         provider: Provider = StubProvider()
