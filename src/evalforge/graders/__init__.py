@@ -1,6 +1,7 @@
-"""Deterministic text graders."""
+"""Deterministic graders."""
 
 from evalforge.contracts import Case, Grade, GradeStatus, Response
+from evalforge.graders.json_object import JsonObjectGrader as JsonObjectGrader
 
 
 def _grade(case: Case, response: Response, matches: bool) -> Grade:
