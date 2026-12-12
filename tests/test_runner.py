@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock
 
+from evalforge.contracts import Response
 from evalforge.providers.replay import ReplayProvider
 from evalforge.runner import run
 
@@ -41,3 +42,15 @@ class RunnerTests(unittest.TestCase):
                          [" Yes ", None, "{", "no"])
         self.assertIn("missing replay response", results[1].grade.detail or "")
         self.assertEqual(results[2].grade.detail, "Invalid response JSON")
+
+    def test_unprintable_provider_exception(self) -> None:
+        class Unprintable(Exception):
+            def __str__(self) -> str:
+                raise ValueError("formatting failed")
+
+        self.write_cases([("first", "exact", ""), ("next", "exact", "")])
+        provider = Mock()
+        provider.generate.side_effect = [Unprintable(), Response("next", "")]
+        first, second = run(self.dataset, provider)
+        self.assertEqual(first.grade.detail, "Provider error (Unprintable)")
+        self.assertEqual(second.grade.status, "pass")

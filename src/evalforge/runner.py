@@ -14,6 +14,17 @@ class CaseResult:
     grade: Grade
 
 
+def _error_grade(case_id: str, stage: str, exc: Exception) -> Grade:
+    detail = f"{stage} error ({type(exc).__name__})"
+    try:
+        message = str(exc)
+    except Exception:
+        message = ""
+    if message:
+        detail += f": {message}"
+    return Grade(case_id, GradeStatus.ERROR, detail)
+
+
 def run(dataset: Path, provider: Provider) -> list[CaseResult]:
     plan = [(case, GRADERS[case.grader]) for case in load_cases(dataset)]
     results = []
@@ -21,12 +32,12 @@ def run(dataset: Path, provider: Provider) -> list[CaseResult]:
         try:
             response = provider.generate(case)
         except Exception as exc:
-            grade = Grade(case.id, GradeStatus.ERROR, f"Provider error ({type(exc).__name__}): {exc}")
+            grade = _error_grade(case.id, "Provider", exc)
             results.append(CaseResult(None, grade))
             continue
         try:
             grade = grader.grade(case, response)
         except Exception as exc:
-            grade = Grade(case.id, GradeStatus.ERROR, f"Grader error ({type(exc).__name__}): {exc}")
+            grade = _error_grade(case.id, "Grader", exc)
         results.append(CaseResult(response, grade))
     return results
