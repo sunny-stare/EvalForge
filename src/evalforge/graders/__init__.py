@@ -1,6 +1,6 @@
 """Deterministic graders."""
 
-from evalforge.contracts import Case, Grade, GradeStatus, Response
+from evalforge.contracts import Case, Grade, GradeStatus, Grader, Response
 from evalforge.graders.json_object import JsonObjectGrader as JsonObjectGrader
 
 
@@ -22,3 +22,10 @@ def _normalize(text: str) -> str:
 class NormalizedGrader:
     def grade(self, case: Case, response: Response) -> Grade:
         return _grade(case, response, _normalize(case.expected) == _normalize(response.text))
+
+
+GRADERS: dict[str, Grader] = {
+    "exact": ExactGrader(),
+    "normalized": NormalizedGrader(),
+    "json_object": JsonObjectGrader(),
+}

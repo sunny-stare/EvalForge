@@ -20,7 +20,7 @@ python -m evalforge doctor
 python -m evalforge validate datasets/smoke.jsonl
 ```
 
-The validator reports three records. The [smoke dataset](datasets/README.md) is a synthetic fixture for file validation.
+The validator reports three records. The package function `evalforge.schema.load_cases(path)` returns cases in file order and checks grader identifiers and expected values before execution. The [smoke dataset](datasets/README.md) is a synthetic fixture for file validation.
 
 ## Development
 
