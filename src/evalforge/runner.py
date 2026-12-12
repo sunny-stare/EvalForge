@@ -1,0 +1,32 @@
+"""Execute a validated dataset in file order using the supplied provider."""
+
+from dataclasses import dataclass
+from pathlib import Path
+
+from evalforge.contracts import Grade, GradeStatus, Provider, Response
+from evalforge.graders import GRADERS
+from evalforge.schema import load_cases
+
+
+@dataclass(frozen=True, slots=True)
+class CaseResult:
+    response: Response | None
+    grade: Grade
+
+
+def run(dataset: Path, provider: Provider) -> list[CaseResult]:
+    plan = [(case, GRADERS[case.grader]) for case in load_cases(dataset)]
+    results = []
+    for case, grader in plan:
+        try:
+            response = provider.generate(case)
+        except Exception as exc:
+            grade = Grade(case.id, GradeStatus.ERROR, f"Provider error ({type(exc).__name__}): {exc}")
+            results.append(CaseResult(None, grade))
+            continue
+        try:
+            grade = grader.grade(case, response)
+        except Exception as exc:
+            grade = Grade(case.id, GradeStatus.ERROR, f"Grader error ({type(exc).__name__}): {exc}")
+        results.append(CaseResult(response, grade))
+    return results
