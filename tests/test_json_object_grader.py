@@ -1,4 +1,5 @@
 import unittest
+from decimal import InvalidOperation, localcontext
 
 from evalforge.contracts import Case, Grade, GradeStatus, Response
 from evalforge.graders import JsonObjectGrader
@@ -34,3 +35,10 @@ class JsonObjectTests(unittest.TestCase):
     def test_wrong_response_id(self) -> None:
         result = self.grade("{}", "{}", "other")
         self.assertEqual((result.case_id, result.status), ("ef", GradeStatus.ERROR))
+
+    def test_unsupported_exponent_is_an_error_with_trap_disabled(self) -> None:
+        unsupported = '{"number":1e999999999999999999999999}'
+        with localcontext() as context:
+            context.traps[InvalidOperation] = False
+            self.assertEqual(self.grade(unsupported, "{}").status, GradeStatus.ERROR)
+            self.assertEqual(self.grade("{}", unsupported).status, GradeStatus.ERROR)

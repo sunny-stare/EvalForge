@@ -2,7 +2,7 @@
 
 import json
 from dataclasses import dataclass
-from decimal import Decimal, InvalidOperation
+from decimal import Context, Decimal, InvalidOperation
 from typing import Never
 
 from evalforge.contracts import Case, Grade, GradeStatus, Response
@@ -14,7 +14,7 @@ class _Number:
     value: Decimal
 
     def __init__(self, token: str) -> None:
-        object.__setattr__(self, "value", Decimal(token))
+        object.__setattr__(self, "value", Decimal(token, context=Context(traps=[InvalidOperation])))
 
 
 def _reject_constant(token: str) -> Never:
