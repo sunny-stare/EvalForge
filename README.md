@@ -24,6 +24,17 @@ The validator reports three records. The [smoke dataset](datasets/README.md) is 
 
 ## Development
 
+The package provides two text graders through the `Grader` interface in
+`evalforge.contracts`. Dataset rows select them with the `grader` field.
+
+| Identifier | Class in `evalforge.graders` | Comparison |
+| --- | --- | --- |
+| `exact` | `ExactGrader` | Compare the original strings, including case and whitespace. |
+| `normalized` | `NormalizedGrader` | Apply Python's Unicode `casefold()` to each string, split on whitespace, then join the words with one ASCII space and compare. |
+
+Under `normalized`, empty and whitespace-only strings compare equal. Punctuation
+is preserved and Unicode canonical normalization is not applied.
+
 ```bash
 python -m pip install -e ".[dev]"
 python -m unittest discover -s tests -v
