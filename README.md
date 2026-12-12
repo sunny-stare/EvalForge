@@ -24,6 +24,12 @@ The validator reports three records. The [smoke dataset](datasets/README.md) is 
 
 ## Development
 
+`ReplayProvider(path)` in `evalforge.providers.replay` loads a local UTF-8 JSON
+object such as `{"case-1": "answer", "case-2": ""}` from a `pathlib.Path`.
+Its `generate(case)` method looks up the exact case ID in that snapshot and
+returns the stored text verbatim. Missing IDs and invalid replay files raise
+`ReplayError`. Replay requires no network access.
+
 The package provides two text graders through the `Grader` interface in
 `evalforge.contracts`. Dataset rows select them with the `grader` field.
 
