@@ -24,7 +24,7 @@ class ReplayProvider:
         self._path = path
         try:
             data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_keys)
-        except (OSError, ValueError) as exc:
+        except (OSError, ValueError, RecursionError) as exc:
             raise ReplayError(f"{path}: {exc}") from exc
         if not isinstance(data, dict):
             raise ReplayError(f"{path}: expected a JSON object keyed by case ID")

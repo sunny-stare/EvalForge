@@ -27,6 +27,7 @@ class ReplayTests(unittest.TestCase):
             (None, "replay.json"),
             (b"\xff", "replay.json"),
             (b"{", "replay.json"),
+            (b'{"a":' + b"[" * 5000 + b"]" * 5000 + b"}", "replay.json"),
             (b"[]", "expected a JSON object"),
             (b'{"b":null}', "response text for case 'b'"),
             (b'{"a":"one","a":"two"}', "duplicate replay key 'a'"),
