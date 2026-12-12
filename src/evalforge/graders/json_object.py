@@ -35,16 +35,24 @@ def _parse(text: str) -> object:
                       parse_constant=_reject_constant, object_pairs_hook=_unique_keys)
 
 
+def parse_expected_object(text: str) -> dict[str, object]:
+    try:
+        value = _parse(text)
+    except (ValueError, InvalidOperation, RecursionError) as exc:
+        raise ValueError("Expected value is invalid or unsupported JSON") from exc
+    if not isinstance(value, dict):
+        raise ValueError("Expected value must be a JSON object")
+    return value
+
+
 class JsonObjectGrader:
     def grade(self, case: Case, response: Response) -> Grade:
         if response.case_id != case.id:
             return Grade(case.id, GradeStatus.ERROR, "Response case ID does not match case")
         try:
-            expected = _parse(case.expected)
-        except (ValueError, InvalidOperation, RecursionError):
-            return Grade(case.id, GradeStatus.ERROR, "Expected value is invalid or unsupported JSON")
-        if not isinstance(expected, dict):
-            return Grade(case.id, GradeStatus.ERROR, "Expected value must be a JSON object")
+            expected = parse_expected_object(case.expected)
+        except ValueError as exc:
+            return Grade(case.id, GradeStatus.ERROR, str(exc))
         try:
             actual = _parse(response.text)
         except ValueError:
