@@ -30,16 +30,24 @@ Its `generate(case)` method looks up the exact case ID in that snapshot and
 returns the stored text verbatim. Missing IDs and invalid replay files raise
 `ReplayError`. Replay requires no network access.
 
-The package provides two text graders through the `Grader` interface in
+The package provides deterministic graders through the `Grader` interface in
 `evalforge.contracts`. Dataset rows select them with the `grader` field.
 
 | Identifier | Class in `evalforge.graders` | Comparison |
 | --- | --- | --- |
 | `exact` | `ExactGrader` | Compare the original strings, including case and whitespace. |
 | `normalized` | `NormalizedGrader` | Apply Python's Unicode `casefold()` to each string, split on whitespace, then join the words with one ASCII space and compare. |
+| `json_object` | `JsonObjectGrader` | Compare objects recursively. Object key order is ignored at every level. Array order and string contents are significant. |
 
 Under `normalized`, empty and whitespace-only strings compare equal. Punctuation
 is preserved and Unicode canonical normalization is not applied.
+
+For `json_object`, numbers compare by exact decimal value, so `1` and `1.0`
+match. Booleans are a separate type. Both inputs must contain a single object
+with unique keys throughout. An invalid expectation produces an `error`.
+A malformed response, duplicate key, non-JSON numeric constant, or non-object
+response produces a `fail` with diagnostic detail. Parser or comparison
+capacity limits produce an `error`.
 
 ```bash
 python -m pip install -e ".[dev]"
