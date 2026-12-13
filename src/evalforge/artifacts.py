@@ -48,8 +48,13 @@ def record_replay(dataset: Path, config: Path, output: Path) -> RunMetadata:
 
     # Claim the directory exclusively. A missing manifest denotes an incomplete run.
     output = output.absolute()
+    parents = []
+    for parent in output.parents:
+        parents.append(parent)
+        if parent.is_dir():
+            break
     output.mkdir(parents=True)
-    for parent in reversed(output.parents):
+    for parent in reversed(parents):
         _sync_directory(parent)
     results_name = "results.jsonl"
     results_hash = sha256()

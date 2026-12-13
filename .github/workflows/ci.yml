@@ -48,6 +48,7 @@ jobs:
           cli, fixture = sys.argv[1:]
           doctor = json.loads(subprocess.check_output([cli, "doctor"], text=True))
           assert doctor["project"] == "evalforge", doctor
+          assert doctor["status"] == "offline" and doctor["evaluation_implemented"] is True, doctor
           result = json.loads(subprocess.check_output([cli, "validate", fixture], text=True))
           assert result["valid_records"] == 3, result
           with tempfile.TemporaryDirectory() as tmp:
@@ -58,6 +59,8 @@ jobs:
           assert not invalid.stdout, invalid
           print("Installed wheel passed doctor, valid fixture, and invalid input checks.")
           PY
+          "$smoke_bin/python" "$GITHUB_WORKSPACE/tests/installed_replay_smoke.py" \
+            "$smoke_bin/evalforge" "$GITHUB_WORKSPACE"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: matrix.python == '3.12'
         with:

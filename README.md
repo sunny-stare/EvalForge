@@ -40,6 +40,7 @@ Invalid inputs and output errors exit 2. An interrupted write can leave files
 without a completed manifest.
 
 The [replay configurations](configs/README.md) list the expected grades.
+The [M01 replay report](reports/m01/README.md) includes the recorded artifacts.
 
 ## Development
 

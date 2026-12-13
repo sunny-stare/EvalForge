@@ -60,13 +60,22 @@ class ArtifactTests(unittest.TestCase):
         self.assertFalse((self.output / "manifest.json").exists())
 
     def test_failed_final_sync_removes_completion_marker(self) -> None:
-        sync_results = [None] * (len(self.output.parents) + 1)
         with patch("evalforge.artifacts._sync_directory",
-                   side_effect=[*sync_results, OSError("sync failure"), None]) as sync:
+                   side_effect=[None, None, OSError("sync failure"), None]) as sync:
             with self.assertRaisesRegex(OSError, "sync failure"):
                 record_replay(self.dataset, self.config, self.output)
-        self.assertEqual(sync.call_count, len(sync_results) + 2)
+        self.assertEqual(sync.call_count, 4)
         self.assertFalse((self.output / "manifest.json").exists())
+
+    def test_sync_skips_ancestors_above_existing_output_parent(self) -> None:
+        new_parent = self.output.parent / "new"
+        output = new_parent / "nested" / "run"
+        with patch("evalforge.artifacts._sync_directory") as sync:
+            record_replay(self.dataset, self.config, output)
+        self.assertEqual(
+            [call.args[0] for call in sync.call_args_list],
+            [self.output.parent, new_parent, output.parent, output, output],
+        )
 
     def test_existing_output_is_preserved(self) -> None:
         metadata = record_replay(self.dataset, self.config, self.output)
