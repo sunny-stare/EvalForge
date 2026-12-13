@@ -1,9 +1,10 @@
 """Execute a validated dataset in file order using the supplied provider."""
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
-from evalforge.contracts import Grade, GradeStatus, Provider, Response
+from evalforge.contracts import Case, Grade, GradeStatus, Provider, Response
 from evalforge.graders import GRADERS
 from evalforge.schema import load_cases
 
@@ -26,7 +27,11 @@ def _error_grade(case_id: str, stage: str, exc: Exception) -> Grade:
 
 
 def run(dataset: Path, provider: Provider) -> list[CaseResult]:
-    plan = [(case, GRADERS[case.grader]) for case in load_cases(dataset)]
+    return run_cases(load_cases(dataset), provider)
+
+
+def run_cases(cases: Iterable[Case], provider: Provider) -> list[CaseResult]:
+    plan = [(case, GRADERS[case.grader]) for case in cases]
     results = []
     for case, grader in plan:
         try:
