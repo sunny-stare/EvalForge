@@ -1,16 +1,16 @@
 {
-  "run_id": "77b0a762ee8d4916ab266f3bf59c775e",
+  "run_id": "9258ac3bebb04deba7777d79f758fe2e",
   "schema_version": "0.1",
   "dataset_sha256": "b044b099154e2de8b3e9b61c1601d00c3029832975c8e0ebdd58c26cd0303502",
   "config_sha256": "d953b3ba4c7a69c9b6e26165a2f3f353fc94331cfdc273364740e60d535731f7",
   "provider": "replay",
-  "started_at": "2026-12-13T01:36:16.255519+00:00",
-  "finished_at": "2026-12-13T01:36:16.256027+00:00",
+  "started_at": "2026-12-13T01:40:17.612859+00:00",
+  "finished_at": "2026-12-13T01:40:17.613866+00:00",
   "seed": null,
   "provider_version": "0.1.0.dev1",
   "model": null,
   "model_version": null,
   "results": "results.jsonl",
-  "results_sha256": "446be8a2b0ddf87807e88fd92203a783f0daf452a7fbeb8f40dfd41112d23cfa",
+  "results_sha256": "987823dbddb8ef839b5469f5df6e76dac079196e1eab43fe84fd366b89f79f6d",
   "records": 4
 }

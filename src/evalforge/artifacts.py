@@ -16,9 +16,14 @@ from evalforge.runner import run_cases
 from evalforge.schema import parse_cases
 
 
-def _sync_directory(path: Path) -> None:
+def _sync_directory(path: Path, *, allow_unreadable: bool = False) -> None:
     if os.name == "posix":
-        directory = os.open(path, os.O_RDONLY)
+        try:
+            directory = os.open(path, os.O_RDONLY)
+        except PermissionError:
+            if allow_unreadable:
+                return
+            raise
         try:
             os.fsync(directory)
         finally:
@@ -54,8 +59,9 @@ def record_replay(dataset: Path, config: Path, output: Path) -> RunMetadata:
         if parent.is_dir():
             break
     output.mkdir(parents=True)
-    for parent in reversed(parents):
-        _sync_directory(parent)
+    for index, parent in enumerate(reversed(parents)):
+        # The nearest existing parent can allow creating directories without allowing reads.
+        _sync_directory(parent, allow_unreadable=index == 0)
     results_name = "results.jsonl"
     results_hash = sha256()
     with (output / results_name).open("xb") as stream:

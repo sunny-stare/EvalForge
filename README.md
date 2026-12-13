@@ -39,6 +39,11 @@ exits 0 after recording a run, including runs with failed or errored cases.
 Invalid inputs and output errors exit 2. An interrupted write can leave files
 without a completed manifest.
 
+On POSIX, a replay can complete under a parent directory that grants write and
+search permission without read permission. In that case a system crash can
+lose the new directory entry. Use a readable, writable parent when the run
+must survive a system crash.
+
 The [replay configurations](configs/README.md) list the expected grades.
 The [M01 replay report](reports/m01/README.md) includes the recorded artifacts.
 

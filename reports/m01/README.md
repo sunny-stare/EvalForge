@@ -24,8 +24,8 @@ Both runs completed all four cases with zero execution errors.
 | Dataset SHA-256 | `b044b099154e2de8b3e9b61c1601d00c3029832975c8e0ebdd58c26cd0303502` |
 | Baseline config SHA-256 | `d953b3ba4c7a69c9b6e26165a2f3f353fc94331cfdc273364740e60d535731f7` |
 | Candidate config SHA-256 | `1c768742f8221b618c6e9646a79671898934ddf70f6eb47805a3aae6669718be` |
-| Baseline run | `77b0a762ee8d4916ab266f3bf59c775e` · [Manifest](baseline/manifest.json) · [Results](baseline/results.jsonl) |
-| Candidate run | `c4e8a72347114a298d8b1ceff843f928` · [Manifest](candidate/manifest.json) · [Results](candidate/results.jsonl) |
+| Baseline run | `9258ac3bebb04deba7777d79f758fe2e` · [Manifest](baseline/manifest.json) · [Results](baseline/results.jsonl) |
+| Candidate run | `957bce2418d741dab9151b19f9d25314` · [Manifest](candidate/manifest.json) · [Results](candidate/results.jsonl) |
 
 ## Reproduce
 
