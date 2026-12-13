@@ -6,3 +6,4 @@ include datasets/development-v1-manifest.json
 include configs/README.md
 include configs/baseline-v1.json
 include configs/candidate-v1.json
+include tests/installed_replay_smoke.py

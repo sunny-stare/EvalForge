@@ -6,7 +6,7 @@ from hashlib import sha256
 from pathlib import Path
 from unittest.mock import patch
 
-from evalforge.artifacts import record_replay
+from evalforge.artifacts import _sync_directory, record_replay
 
 
 class ArtifactTests(unittest.TestCase):
@@ -60,13 +60,32 @@ class ArtifactTests(unittest.TestCase):
         self.assertFalse((self.output / "manifest.json").exists())
 
     def test_failed_final_sync_removes_completion_marker(self) -> None:
-        sync_results = [None] * (len(self.output.parents) + 1)
         with patch("evalforge.artifacts._sync_directory",
-                   side_effect=[*sync_results, OSError("sync failure"), None]) as sync:
+                   side_effect=[None, None, OSError("sync failure"), None]) as sync:
             with self.assertRaisesRegex(OSError, "sync failure"):
                 record_replay(self.dataset, self.config, self.output)
-        self.assertEqual(sync.call_count, len(sync_results) + 2)
+        self.assertEqual(sync.call_count, 4)
         self.assertFalse((self.output / "manifest.json").exists())
+
+    def test_sync_skips_ancestors_above_existing_output_parent(self) -> None:
+        new_parent = self.output.parent / "new"
+        output = new_parent / "nested" / "run"
+        with patch("evalforge.artifacts._sync_directory") as sync:
+            record_replay(self.dataset, self.config, output)
+        self.assertEqual(
+            [call.args[0] for call in sync.call_args_list],
+            [self.output.parent, new_parent, output.parent, output, output],
+        )
+        self.assertEqual(sync.call_args_list[0].kwargs, {"allow_unreadable": True})
+        self.assertEqual(sync.call_args_list[1].kwargs, {"allow_unreadable": False})
+
+    def test_existing_write_only_parent_can_skip_directory_sync(self) -> None:
+        parent = self.output.parent
+        with (patch("evalforge.artifacts.os.name", "posix"),
+              patch("evalforge.artifacts.os.open", side_effect=PermissionError("read denied"))):
+            _sync_directory(parent, allow_unreadable=True)
+            with self.assertRaises(PermissionError):
+                _sync_directory(parent)
 
     def test_existing_output_is_preserved(self) -> None:
         metadata = record_replay(self.dataset, self.config, self.output)
