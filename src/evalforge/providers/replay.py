@@ -20,10 +20,12 @@ def _unique_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
 
 
 class ReplayProvider:
-    def __init__(self, path: Path) -> None:
+    def __init__(self, path: Path, *, source: bytes | None = None) -> None:
         self._path = path
         try:
-            data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_keys)
+            if source is None:
+                source = path.read_bytes()
+            data = json.loads(source.decode("utf-8"), object_pairs_hook=_unique_keys)
         except (OSError, ValueError, RecursionError) as exc:
             raise ReplayError(f"{path}: {exc}") from exc
         if not isinstance(data, dict):
