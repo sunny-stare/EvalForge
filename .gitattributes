@@ -1,2 +1,3 @@
 # Dataset manifests hash the bytes on disk.
 datasets/*.jsonl text eol=lf
+configs/*-v1.json text eol=lf

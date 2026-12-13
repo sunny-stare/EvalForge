@@ -1,0 +1,4 @@
+{"id":"DEV-001","category":"arithmetic","prompt":"What is 6 times 7? Return only the number.","expected":"42","grader":"exact","tags":["synthetic"]}
+{"id":"DEV-002","category":"format","prompt":"Return the word READY in uppercase.","expected":"READY","grader":"exact","tags":["synthetic"]}
+{"id":"DEV-003","category":"format","prompt":"Reply with All clear.","expected":"All clear","grader":"normalized","tags":["synthetic"]}
+{"id":"DEV-004","category":"structured","prompt":"Return a JSON object with enabled set to true and count set to 2.","expected":"{\"enabled\":true,\"count\":2}","grader":"json_object","tags":["synthetic"]}

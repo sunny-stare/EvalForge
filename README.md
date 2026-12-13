@@ -22,23 +22,24 @@ python -m evalforge validate datasets/smoke.jsonl
 
 The validator reports three records. The package function `evalforge.schema.load_cases(path)` returns cases in file order and checks grader identifiers and expected values before execution. The [smoke dataset](datasets/README.md) is a synthetic fixture for file validation.
 
-Save this response map as `replay.json` in the repository root.
-
-```json
-{"EF-001":"15","EF-002":"READY","EF-003":"{\"status\":\"ok\"}"}
-```
+Run the two frozen replay configurations against the synthetic development fixture.
 
 ```bash
-evalforge run --dataset datasets/smoke.jsonl --config replay.json --output runs/example
+evalforge run --dataset datasets/development-v1.jsonl --config configs/baseline-v1.json --output runs/baseline-v1
+evalforge run --dataset datasets/development-v1.jsonl --config configs/candidate-v1.json --output runs/candidate-v1
 ```
 
 Choose a new output directory for each run. A completed directory contains
-`results.jsonl` in dataset order and `manifest.json` with input SHA-256 hashes,
-replay version and UTC timestamps. The run ID links the manifest and all rows.
+`results.jsonl` in dataset order and `manifest.json` with SHA-256 hashes for both
+inputs and the results, the replay version, and UTC timestamps. The run ID links
+the manifest and all rows. Verify the results checksum against the manifest
+before consuming the run.
 Unavailable response measurements and the unused seed are `null`. The CLI
 exits 0 after recording a run, including runs with failed or errored cases.
 Invalid inputs and output errors exit 2. An interrupted write can leave files
 without a completed manifest.
+
+The [replay configurations](configs/README.md) list the expected grades.
 
 ## Development
 

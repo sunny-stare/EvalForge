@@ -1,0 +1,37 @@
+{
+  "version": "1",
+  "schema_version": "0.1",
+  "provenance": "Original synthetic prompts and hand-authored replay responses",
+  "dataset": {
+    "path": "datasets/development-v1.jsonl",
+    "sha256": "b044b099154e2de8b3e9b61c1601d00c3029832975c8e0ebdd58c26cd0303502",
+    "case_ids": [
+      "DEV-001",
+      "DEV-002",
+      "DEV-003",
+      "DEV-004"
+    ]
+  },
+  "configs": {
+    "baseline": {
+      "path": "configs/baseline-v1.json",
+      "sha256": "d953b3ba4c7a69c9b6e26165a2f3f353fc94331cfdc273364740e60d535731f7",
+      "expected_grades": {
+        "DEV-001": "pass",
+        "DEV-002": "fail",
+        "DEV-003": "pass",
+        "DEV-004": "fail"
+      }
+    },
+    "candidate": {
+      "path": "configs/candidate-v1.json",
+      "sha256": "1c768742f8221b618c6e9646a79671898934ddf70f6eb47805a3aae6669718be",
+      "expected_grades": {
+        "DEV-001": "fail",
+        "DEV-002": "pass",
+        "DEV-003": "pass",
+        "DEV-004": "pass"
+      }
+    }
+  }
+}
