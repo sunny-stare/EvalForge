@@ -2,7 +2,9 @@
 
 ## Current CLI
 
-`evalforge validate` reads JSONL and validates required fields, their types, and case ID uniqueness. It reports the record count or a validation error.
+`evalforge validate` checks JSONL fields, unique case IDs, and grader expectations.
+`evalforge run` evaluates the cases in file order using a local replay map, then
+writes per-case JSONL and publishes a run manifest when artifact writing succeeds.
 
 ## Planned evaluation flow
 
