@@ -39,8 +39,9 @@ a run far below the configured budget in actual charges. Reservations are per
 run and depend on the documented API rates.
 
 Timeouts and HTTP 408, 429, 500, 502, 503 and 504 are eligible for exponential
-backoff. A retry is skipped if the server's `Retry-After` cannot be honored in
-four seconds. Recorded latency includes retry waits. The socket timeout limits
+backoff. The adapter handles `Retry-After` in seconds or the modern GMT HTTP-date
+format and skips a retry if the delay exceeds four seconds or the format is
+unrecognized. Recorded latency includes retry waits. The socket timeout limits
 blocking I/O operations. DNS resolution and the total duration of a slowly
 streamed reply can exceed that value. Per-response `cost_usd` is an estimate
 based on reported input and output counts at uncached rates. Missing usage is

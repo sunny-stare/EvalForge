@@ -5,6 +5,8 @@ import json
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import UTC, datetime
+from email.utils import format_datetime, parsedate_to_datetime
 from pathlib import Path
 from threading import Lock
 from time import monotonic, sleep
@@ -110,12 +112,18 @@ def _decode_response(case: Case, config: LiveConfig, body: bytes, latency: float
             raise ValueError("unexpected model or response object")
         choice, = data["choices"]
         message = choice["message"]
-        content = message["content"]
-        if not isinstance(content, str):
-            raise ValueError("missing text")
+        if not isinstance(message, dict):
+            raise ValueError("invalid completion message")
+        content = message.get("content")
+        refusal = message.get("refusal")
+        if content is not None and not isinstance(content, str):
+            raise ValueError("invalid completion text")
+        if refusal is not None and not isinstance(refusal, str):
+            raise ValueError("invalid refusal text")
+        text = content if content is not None else refusal or ""
         usage = data.get("usage")
         if usage is None:
-            response = Response(case.id, content, latency)
+            response = Response(case.id, text, latency)
         else:
             input_tokens, output_tokens = usage["prompt_tokens"], usage["completion_tokens"]
             if (
@@ -126,15 +134,30 @@ def _decode_response(case: Case, config: LiveConfig, body: bytes, latency: float
             cost_nanousd = (
                 input_tokens * INPUT_NANOUSD_PER_TOKEN + output_tokens * OUTPUT_NANOUSD_PER_TOKEN
             )
-            response = Response(case.id, content, latency, input_tokens, output_tokens, cost_nanousd / 1e9)
+            response = Response(case.id, text, latency, input_tokens, output_tokens, cost_nanousd / 1e9)
         reason = choice.get("finish_reason")
         if reason == "length":
             raise IncompleteResponseError("completion reached the output token limit", response)
-        if reason != "stop" or message.get("refusal"):
+        if reason == "content_filter":
+            raise IncompleteResponseError("completion was filtered", response)
+        if refusal:
+            raise IncompleteResponseError("model refused the completion", response)
+        if reason != "stop" or content is None:
             raise IncompleteResponseError("completion did not finish with an answer", response)
         return response
     except (KeyError, TypeError, ValueError, RecursionError):
         raise OpenAIError("unexpected completion response or usage") from None
+
+
+def _retry_after_seconds(header: str) -> float:
+    header = header.strip()
+    if re.fullmatch(r"[0-9]{1,4}", header):
+        return float(header)
+    deadline = parsedate_to_datetime(header)
+    # Accept modern HTTP dates exactly, including the correct weekday and GMT zone.
+    if deadline.tzinfo != UTC or format_datetime(deadline, usegmt=True) != header:
+        raise ValueError("unsupported HTTP date")
+    return (deadline - datetime.now(UTC)).total_seconds()
 
 
 class OpenAIProvider:
@@ -199,10 +222,10 @@ class OpenAIProvider:
                 if result.status not in _RETRYABLE:
                     raise OpenAIError(failure)
                 if result.retry_after is not None:
-                    # Retry-After can also be an HTTP date. Stop rather than retry too soon.
-                    if not re.fullmatch(r"[0-9]{1,4}", result.retry_after):
-                        raise OpenAIError(f"{failure}: retry deferred by server")
-                    delay = max(delay, int(result.retry_after))
+                    try:
+                        delay = max(delay, _retry_after_seconds(result.retry_after))
+                    except (ValueError, OverflowError):
+                        raise OpenAIError(f"{failure}: retry deferred by server") from None
                     if delay > 4:
                         raise OpenAIError(f"{failure}: retry deferred by server")
             if attempt == config.max_retries:

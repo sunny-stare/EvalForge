@@ -54,6 +54,10 @@ class SplitTests(unittest.TestCase):
         self.manifest["splits"]["holdout"]["groups"]["CUR-HOLD-001"] = "multiply"
         self.check_invalid("case groups overlap.*multiply")
 
+    def test_rejects_surrounding_group_whitespace(self) -> None:
+        self.manifest["splits"]["holdout"]["groups"]["CUR-HOLD-001"] = "multiply "
+        self.check_invalid("group IDs must be nonempty strings without surrounding whitespace")
+
     def test_rejects_exact_prompt_overlap_even_with_distinct_ids_and_groups(self) -> None:
         development = self.path.parent / self.manifest["splits"]["development"]["path"]
         rows = self.read_holdout()

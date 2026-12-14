@@ -58,8 +58,9 @@ def _validate(path: Path) -> dict[str, int]:
         assignments = entry.get("groups")
         if not isinstance(assignments, dict) or assignments.keys() != split_ids:
             raise ValueError(f"{name}: group assignments must cover precisely the split case IDs")
-        if any(not isinstance(group, str) or not group.strip() for group in assignments.values()):
-            raise ValueError(f"{name}: group IDs must be nonempty strings")
+        if any(not isinstance(group, str) or not group or group != group.strip()
+               for group in assignments.values()):
+            raise ValueError(f"{name}: group IDs must be nonempty strings without surrounding whitespace")
         split_groups = set(assignments.values())
         repeated_groups = split_groups & groups
         if repeated_groups:

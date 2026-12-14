@@ -5,6 +5,8 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import redirect_stderr, redirect_stdout
 from dataclasses import replace
+from datetime import UTC, datetime, timedelta
+from email.utils import format_datetime
 from hashlib import sha256
 from io import StringIO
 from pathlib import Path
@@ -82,11 +84,38 @@ class LiveTests(unittest.TestCase):
             self.assertEqual(call.args[2], config.timeout_seconds)
         self.assertEqual(provider.account(), {"request_attempts": 3, "reserved_cost_nanousd": 901_728_000})
 
+    def test_honors_http_date_retry_after_within_window(self) -> None:
+        now = datetime(2026, 12, 14, tzinfo=UTC)
+        retry_at = format_datetime(now + timedelta(seconds=2), usegmt=True)
+        request = Mock(side_effect=[HTTPResult(429, retry_after=retry_at), completion()])
+        pause = Mock()
+        config = replace(self.config, max_retries=1)
+        provider = OpenAIProvider(config, "dummy", request=request, pause=pause)
+        with patch("evalforge.providers.openai.datetime") as clock:
+            clock.now.return_value = now
+            self.assertEqual(provider.generate(CASE).text, "YES")
+        pause.assert_called_once_with(2)
+
+    def test_defers_retry_when_http_date_is_malformed_or_obsolete(self) -> None:
+        for date in ("Mon, 14 Dec 2026 00:00:02 XXX", "Foo, 14 Dec 2026 00:00:02 GMT",
+                     "Monday, 14-Dec-70 00:00:02 GMT"):
+            with self.subTest(date=date):
+                request = Mock(return_value=HTTPResult(429, retry_after=date))
+                pause = Mock()
+                provider = OpenAIProvider(replace(self.config, max_retries=1), "dummy", request=request, pause=pause)
+                with self.assertRaisesRegex(OpenAIError, "retry deferred"):
+                    provider.generate(CASE)
+                request.assert_called_once()
+                pause.assert_not_called()
+
     def test_failures_expose_only_sanitized_details(self) -> None:
+        invalid = json.loads(completion().body)
+        invalid["choices"][0]["message"] = None
         data = [
             (HTTPResult(401, b"secret"), "HTTP 401"),
             (HTTPResult(429, retry_after="20"), "retry deferred"),
             (HTTPResult(200, b"secret"), "unexpected completion"),
+            (HTTPResult(200, json.dumps(invalid).encode()), "unexpected completion"),
             (TimeoutError("secret"), "request timed out: retry limit exhausted"),
             (OSError("secret"), "request transport failed"),
         ]
@@ -147,6 +176,26 @@ class LiveTests(unittest.TestCase):
         assert result.response is not None
         self.assertEqual(result.response.text, CASE.expected)
         self.assertEqual(result.response.output_tokens, 2)
+
+    def test_refused_or_filtered_answer_preserves_available_usage(self) -> None:
+        cases: list[tuple[str, dict[str, str | None], str]] = [
+            ("stop", {"refusal": "I cannot answer."}, "refused"),
+            ("stop", {"content": None, "refusal": "I cannot answer."}, "refused"),
+            ("content_filter", {"content": None}, "filtered"),
+        ]
+        for reason, message, diagnostic in cases:
+            with self.subTest(reason=reason, message=message):
+                data = json.loads(completion(finish_reason=reason).body)
+                data["choices"][0]["message"] = message
+                request = Mock(return_value=HTTPResult(200, json.dumps(data).encode()))
+                provider = OpenAIProvider(self.config, "dummy", request=request)
+                result, = run_cases([CASE], provider)
+                self.assertEqual(result.grade.status, "error")
+                self.assertIn(diagnostic, result.grade.detail or "")
+                assert result.response is not None
+                self.assertEqual(result.response.text, message.get("refusal") or "")
+                self.assertEqual(result.response.input_tokens, 14)
+                self.assertEqual(result.response.cost_usd, 0.0000195)
 
     def test_runner_caps_concurrency_and_keeps_input_order(self) -> None:
         barrier = Barrier(2)
