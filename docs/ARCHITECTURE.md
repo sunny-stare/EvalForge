@@ -5,6 +5,11 @@
 `evalforge validate` checks JSONL fields, unique case IDs, and grader expectations.
 `evalforge run` evaluates the cases in file order using a local replay map, then
 writes per-case JSONL and publishes a run manifest when artifact writing succeeds.
+`evalforge validate-splits` verifies both versioned datasets against their pinned
+hashes and group assignments. `evalforge run --live` preflights a versioned
+OpenAI config, claims a new output directory, and evaluates cases with bounded
+concurrency and a shared reservation for API attempts. It publishes the same
+artifact layout with additional live provenance. Replay remains the default.
 
 ## Planned evaluation flow
 

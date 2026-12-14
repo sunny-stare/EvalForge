@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "provider": "openai",
+  "model": "gpt-5.4-mini-2026-03-17",
+  "timeout_seconds": 20,
+  "max_retries": 0,
+  "max_requests": 3,
+  "max_output_tokens": 128,
+  "concurrency": 1,
+  "budget_usd": "0.91"
+}

@@ -34,6 +34,14 @@ class Response:
     cost_usd: float | None = None
 
 
+class IncompleteResponseError(RuntimeError):
+    """An execution error carrying the partial provider response for inspection."""
+
+    def __init__(self, detail: str, response: Response) -> None:
+        super().__init__(detail)
+        self.response = response
+
+
 class GradeStatus(StrEnum):
     PASS = "pass"
     FAIL = "fail"

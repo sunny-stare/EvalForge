@@ -2,7 +2,7 @@
 
 Changing a prompt or model can fix one task while breaking another. EvalForge is a Python CLI for comparing a baseline and a candidate on the same cases and inspecting where their results differ.
 
-The CLI validates JSONL datasets and runs offline evaluations against stored responses. Each result includes a grade with the case ID and the raw response when available. A provider exception produces an error grade and execution continues with the next case.
+The CLI validates JSONL datasets and runs offline evaluations against stored responses by default. M02 adds a versioned development and holdout fixture and an optional, budgeted OpenAI adapter. Each result includes a grade with the case ID and the raw response when available. A provider exception produces an error grade and execution continues with the next case.
 
 ## Quickstart
 
@@ -20,7 +20,7 @@ python -m evalforge doctor
 python -m evalforge validate datasets/smoke.jsonl
 ```
 
-The validator reports three records. The package function `evalforge.schema.load_cases(path)` returns cases in file order and checks grader identifiers and expected values before execution. The [smoke dataset](datasets/README.md) is a synthetic fixture for file validation.
+The validator reports three records. The package function `evalforge.schema.load_cases(path)` returns cases in file order and checks dataset versions, unique case IDs, grader identifiers, and expected values before execution. See the [case schema and smoke fixture](datasets/README.md) for the version field used by new datasets.
 
 Run the two frozen replay configurations against the synthetic development fixture.
 
@@ -35,7 +35,7 @@ inputs and the results, the replay version, and UTC timestamps. The run ID links
 the manifest and all rows. Verify the results checksum against the manifest
 before consuming the run.
 Unavailable response measurements and the unused seed are `null`. The CLI
-exits 0 after recording a run, including runs with failed or errored cases.
+exits 0 after recording a replay, including replays with failed or errored cases.
 Invalid inputs and output errors exit 2. An interrupted write can leave files
 without a completed manifest.
 
@@ -46,6 +46,32 @@ must survive a system crash.
 
 The [replay configurations](configs/README.md) list the expected grades.
 The [M01 replay report](reports/m01/README.md) includes the recorded artifacts.
+The [M02 verification report](reports/m02/README.md) records the replay compatibility check.
+
+## Development and holdout cases
+
+```bash
+evalforge validate-splits datasets/curated-v1-manifest.json
+```
+
+The command verifies the file hashes, record counts, unique case IDs, and group
+assignments for 24 development and 24 holdout cases. Use development cases during
+tuning and freeze a new version whenever any case or assignment changes. See the [dataset provenance and review notes](datasets/README.md).
+
+## Optional live smoke
+
+After approving the provider, model, request cap, and spend limit in the sample
+configuration, export `OPENAI_API_KEY` in your shell and run:
+
+```bash
+evalforge run --live --dataset datasets/smoke.jsonl --config configs/openai-smoke-v1.json --output runs/openai-smoke
+```
+
+The sample lets three synthetic prompts make one request each, reserves up to
+$0.91 for the run, and uses a 20-second socket timeout. The CLI exits 1 if any
+case has an execution error and writes the completed artifacts for inspection.
+A failed grade can still be a successful execution. Live runs send prompt text
+to the provider and capture returned text in the local run directory. The [configuration reference](configs/README.md) documents budget accounting and retry limits.
 
 ## Development
 

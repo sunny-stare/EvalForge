@@ -1,0 +1,69 @@
+{
+  "manifest_version": 1,
+  "case_schema_version": 1,
+  "dataset_version": "curated-v1",
+  "splits": {
+    "development": {
+      "path": "curated-development-v1.jsonl",
+      "sha256": "1577339683486267e31c31ac4acab0457e40f6319f0923bc12961348485be0d1",
+      "records": 24,
+      "groups": {
+        "CUR-DEV-001": "multiply",
+        "CUR-DEV-002": "multiply",
+        "CUR-DEV-003": "change",
+        "CUR-DEV-004": "change",
+        "CUR-DEV-005": "duplicates",
+        "CUR-DEV-006": "duplicates",
+        "CUR-DEV-007": "sort-codes",
+        "CUR-DEV-008": "sort-codes",
+        "CUR-DEV-009": "invoice-code",
+        "CUR-DEV-010": "invoice-code",
+        "CUR-DEV-011": "street",
+        "CUR-DEV-012": "street",
+        "CUR-DEV-013": "route",
+        "CUR-DEV-014": "route",
+        "CUR-DEV-015": "polarity",
+        "CUR-DEV-016": "polarity",
+        "CUR-DEV-017": "stock",
+        "CUR-DEV-018": "stock",
+        "CUR-DEV-019": "task-state",
+        "CUR-DEV-020": "task-state",
+        "CUR-DEV-021": "parity",
+        "CUR-DEV-022": "parity",
+        "CUR-DEV-023": "priority",
+        "CUR-DEV-024": "priority"
+      }
+    },
+    "holdout": {
+      "path": "curated-holdout-v1.jsonl",
+      "sha256": "3cb05c679ac91e0e7f35ce0ff00d1c568226f224b853065f8a8fe27b9775908d",
+      "records": 24,
+      "groups": {
+        "CUR-HOLD-001": "elapsed",
+        "CUR-HOLD-002": "elapsed",
+        "CUR-HOLD-003": "min-fraction",
+        "CUR-HOLD-004": "min-fraction",
+        "CUR-HOLD-005": "rotate",
+        "CUR-HOLD-006": "rotate",
+        "CUR-HOLD-007": "common",
+        "CUR-HOLD-008": "common",
+        "CUR-HOLD-009": "shortcut",
+        "CUR-HOLD-010": "shortcut",
+        "CUR-HOLD-011": "desk",
+        "CUR-HOLD-012": "desk",
+        "CUR-HOLD-013": "availability",
+        "CUR-HOLD-014": "availability",
+        "CUR-HOLD-015": "tense",
+        "CUR-HOLD-016": "tense",
+        "CUR-HOLD-017": "point",
+        "CUR-HOLD-018": "point",
+        "CUR-HOLD-019": "reservation",
+        "CUR-HOLD-020": "reservation",
+        "CUR-HOLD-021": "thermometer",
+        "CUR-HOLD-022": "thermometer",
+        "CUR-HOLD-023": "section",
+        "CUR-HOLD-024": "section"
+      }
+    }
+  }
+}

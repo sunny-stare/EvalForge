@@ -2,3 +2,4 @@
 datasets/*.jsonl text eol=lf
 configs/*-v1.json text eol=lf
 reports/m01/*/results.jsonl text eol=lf
+reports/m02/*/results.jsonl text eol=lf
