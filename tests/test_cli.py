@@ -35,6 +35,19 @@ class CliTests(unittest.TestCase):
         self.assertEqual(summary["run_id"], manifest["run_id"])
         self.assertEqual(summary["run_id"], row["run_id"])
 
+    def test_run_preflights_dataset_schema_version(self) -> None:
+        case = json.loads(self.dataset.read_text(encoding="utf-8"))
+        self.dataset.write_text(json.dumps(dict(case, schema_version=2)), encoding="utf-8")
+        result = self.invoke()
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("line 1: schema_version must be 1", result.stderr)
+        self.assertFalse(self.output.exists())
+
+        self.dataset.write_text(json.dumps(dict(case, schema_version=1)), encoding="utf-8")
+        result = self.invoke()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((self.output / "manifest.json").is_file())
+
     def test_bad_config_leaves_no_output(self) -> None:
         self.config.write_text('{"sample": 1}', encoding="utf-8")
         result = self.invoke()

@@ -5,3 +5,13 @@
 prompts and hand-authored answers. It exercises exact, normalized, and JSON
 object grading. Its manifest records the dataset and both replay file
 checksums. Create a new version for any changes to the frozen inputs.
+
+## Case schema
+
+For new datasets, include the integer `"schema_version": 1` on every JSONL
+record, alongside `id`, `category`, `prompt`, `expected`, `grader`, and `tags`.
+The existing unversioned fixtures use the same case fields and remain valid.
+Use the same version convention throughout each file. Validation rejects mixed
+explicit and implicit versions, unsupported versions, repeated JSON keys, and
+duplicate case IDs. The case schema version is independent of the run artifact
+schema version in `manifest.json` under each run directory.
