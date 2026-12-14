@@ -1,0 +1,16 @@
+{
+  "run_id": "2750339a7ba045ccb31b2a364fd2f581",
+  "schema_version": "0.1",
+  "dataset_sha256": "b044b099154e2de8b3e9b61c1601d00c3029832975c8e0ebdd58c26cd0303502",
+  "config_sha256": "1c768742f8221b618c6e9646a79671898934ddf70f6eb47805a3aae6669718be",
+  "provider": "replay",
+  "started_at": "2026-12-14T14:28:18.182890+00:00",
+  "finished_at": "2026-12-14T14:28:18.183899+00:00",
+  "seed": null,
+  "provider_version": "0.1.0.dev2",
+  "model": null,
+  "model_version": null,
+  "results": "results.jsonl",
+  "results_sha256": "b2a118943210dd4cf47fcb88b28a721ebd75aa6c4f33166de512d88a34fce868",
+  "records": 4
+}

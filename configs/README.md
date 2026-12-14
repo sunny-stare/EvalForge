@@ -10,3 +10,39 @@ records their SHA-256 hashes and expected outcomes.
 | DEV-002 | Fail, incorrect case | Pass |
 | DEV-003 | Pass, normalized whitespace and case | Pass |
 | DEV-004 | Fail, malformed JSON | Pass, reordered object keys |
+
+## OpenAI live config, version 1
+
+`openai-smoke-v1.json` requires `evalforge run --live` and `OPENAI_API_KEY` in the
+shell environment. The adapter uses the pinned `gpt-5.4-mini-2026-03-17` model,
+standard service tier, text-only Chat Completions, and `store: false`. The CLI
+rejects unrecognized config fields and keys belong in the environment. See the [model and standard token prices](https://developers.openai.com/api/docs/models/gpt-5.4-mini) and [Chat Completions API reference](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create).
+
+| Field | Allowed values |
+| --- | --- |
+| `schema_version` | Integer `1` |
+| `provider`, `model` | `openai`, `gpt-5.4-mini-2026-03-17` |
+| `timeout_seconds` | Integer 1–120, applied to socket operations |
+| `max_retries` | Integer 0–3 additional attempts per case |
+| `max_requests` | Integer 1–10,000 attempts per run, including retries |
+| `max_output_tokens` | Integer 1–4,096, sent as `max_completion_tokens` |
+| `concurrency` | Integer 1–16 in-flight case workers |
+| `budget_usd` | Positive decimal string, up to nine fractional digits |
+
+Prompts are limited to 65,536 UTF-8 bytes. Before any dispatch the run must fit
+one reservation per case. Each attempt permanently reserves the cost of the
+model's full 400,000-token context at $0.75 per million input tokens plus the
+configured output cap at $4.50 per million output tokens. Retries consume the
+remaining request and budget capacity. The permanent reservations cover unknown
+usage on timeouts and prioritize the first attempt for every case. They can stop
+a run far below the configured budget in actual charges. Reservations are per
+run and depend on the documented API rates.
+
+Timeouts and HTTP 408, 429, 500, 502, 503 and 504 are eligible for exponential
+backoff. A retry is skipped if the server's `Retry-After` cannot be honored in
+four seconds. Recorded latency includes retry waits. The socket timeout limits
+blocking I/O operations. DNS resolution and the total duration of a slowly
+streamed reply can exceed that value. Per-response `cost_usd` is an estimate
+based on reported input and output counts at uncached rates. Missing usage is
+`null`. Reservations in the run manifest are in nano-USD and include failed
+attempts. Billing remains subject to the provider's rates and account settings.

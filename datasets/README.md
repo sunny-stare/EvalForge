@@ -15,3 +15,18 @@ Use the same version convention throughout each file. Validation rejects mixed
 explicit and implicit versions, unsupported versions, repeated JSON keys, and
 duplicate case IDs. The case schema version is independent of the run artifact
 schema version in `manifest.json` under each run directory.
+
+## Curated v1
+
+`curated-v1-manifest.json` pins the exact JSONL bytes and assigns each case ID to
+a related-case group. There are 24 development cases and 24 holdout cases, with
+12 two-case groups per split. Each split has eight cases per grader and covers
+arithmetic, list operations, extraction, classification, and structured output.
+Related prompt templates belong to a single split. Validation also rejects
+identical prompt text across splits. The original prompts and
+reference answers were authored for EvalForge and reviewed by Codex against the
+requested computation, extracted text, label, or JSON structure. Independent
+human review is pending. The cases use fictional data and include no model
+outputs. The public holdout is reserved for evaluation in this repository and
+can be read by anyone with the source. The small authored sample is diagnostic
+and cannot support population estimates.

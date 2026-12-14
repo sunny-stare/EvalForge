@@ -1,10 +1,11 @@
 """Execute a validated dataset in file order using the supplied provider."""
 
 from collections.abc import Iterable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
-from evalforge.contracts import Case, Grade, GradeStatus, Provider, Response
+from evalforge.contracts import Case, Grade, GradeStatus, IncompleteResponseError, Provider, Response
 from evalforge.graders import GRADERS
 from evalforge.schema import load_cases
 
@@ -30,19 +31,25 @@ def run(dataset: Path, provider: Provider) -> list[CaseResult]:
     return run_cases(load_cases(dataset), provider)
 
 
-def run_cases(cases: Iterable[Case], provider: Provider) -> list[CaseResult]:
+def run_cases(cases: Iterable[Case], provider: Provider, *, workers: int = 1) -> list[CaseResult]:
     plan = [(case, GRADERS[case.grader]) for case in cases]
-    results = []
-    for case, grader in plan:
+
+    def evaluate(index: int) -> CaseResult:
+        case, grader = plan[index]
         try:
             response = provider.generate(case)
+        except IncompleteResponseError as exc:
+            return CaseResult(exc.response, _error_grade(case.id, "Provider", exc))
         except Exception as exc:
-            grade = _error_grade(case.id, "Provider", exc)
-            results.append(CaseResult(None, grade))
-            continue
+            return CaseResult(None, _error_grade(case.id, "Provider", exc))
         try:
             grade = grader.grade(case, response)
         except Exception as exc:
             grade = _error_grade(case.id, "Grader", exc)
-        results.append(CaseResult(response, grade))
-    return results
+        return CaseResult(response, grade)
+
+    indices = range(len(plan))
+    if workers == 1:
+        return [evaluate(index) for index in indices]
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        return list(pool.map(evaluate, indices))

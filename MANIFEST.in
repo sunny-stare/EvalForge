@@ -3,7 +3,11 @@ include datasets/manifest.json
 include datasets/smoke.jsonl
 include datasets/development-v1.jsonl
 include datasets/development-v1-manifest.json
+include datasets/curated-development-v1.jsonl
+include datasets/curated-holdout-v1.jsonl
+include datasets/curated-v1-manifest.json
 include configs/README.md
 include configs/baseline-v1.json
 include configs/candidate-v1.json
+include configs/openai-smoke-v1.json
 include tests/installed_replay_smoke.py

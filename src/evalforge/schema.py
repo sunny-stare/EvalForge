@@ -24,13 +24,20 @@ def _reject_constant(value: str) -> object:
     raise ValueError(f"invalid JSON constant {value}")
 
 
+def load_json(source: str | bytes) -> object:
+    """Decode UTF-8 JSON with unique object keys and standard constants."""
+    if isinstance(source, bytes):
+        source = source.decode("utf-8")
+    return json.loads(source, object_pairs_hook=_unique_keys, parse_constant=_reject_constant)
+
+
 def load_cases(path: Path) -> list[Case]:
     """Return fully validated cases in dataset order."""
     with path.open(encoding="utf-8") as stream:
         return parse_cases(stream)
 
 
-def parse_cases(lines: Iterable[str]) -> list[Case]:
+def parse_cases(lines: Iterable[str], *, require_version: bool = False) -> list[Case]:
     """Validate a snapshot of dataset lines in order."""
     cases: list[Case] = []
     seen: set[str] = set()
@@ -39,12 +46,14 @@ def parse_cases(lines: Iterable[str]) -> list[Case]:
         if not line.strip():
             continue
         try:
-            row = json.loads(line, object_pairs_hook=_unique_keys, parse_constant=_reject_constant)
+            row = load_json(line)
         except (ValueError, RecursionError) as exc:
             raise ValueError(f"line {number}: invalid JSON ({exc})") from exc
         if not isinstance(row, dict):
             raise ValueError(f"line {number}: expected object")
         has_version = "schema_version" in row
+        if require_version and not has_version:
+            raise ValueError(f"line {number}: missing schema_version")
         if has_version:
             version = row["schema_version"]
             if type(version) is not int or version != DATASET_SCHEMA_VERSION:
