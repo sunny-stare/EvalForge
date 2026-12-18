@@ -134,7 +134,7 @@ class RegressionTests(unittest.TestCase):
             load_run(self.candidate)
         self.rows[0]["response"]["case_id"] = "wrong"
         self.write_rows(self.rows)
-        with self.assertRaisesRegex(ValueError, "mismatched response case ID"):
+        with self.assertRaisesRegex(ValueError, "response case ID"):
             load_run(self.candidate)
         self.rows[0]["response"].update(case_id="DEV-001", latency_seconds=True)
         self.write_rows(self.rows)
@@ -144,6 +144,26 @@ class RegressionTests(unittest.TestCase):
         self.manifest_path.write_text(json.dumps(self.manifest), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "expected run schema"):
             load_run(self.candidate)
+
+    def test_pass_or_fail_requires_recorded_response_text(self) -> None:
+        response = self.rows[0]["response"]
+        for status in ("pass", "fail"):
+            with self.subTest(status=status):
+                self.rows[0]["grade"]["status"] = status
+                self.rows[0]["response"] = None
+                self.write_rows(self.rows)
+                with self.assertRaisesRegex(ValueError, "grade requires a recorded response"):
+                    load_run(self.candidate)
+
+        self.rows[0]["response"] = {**response, "text": None}
+        self.write_rows(self.rows)
+        with self.assertRaisesRegex(ValueError, "response text"):
+            load_run(self.candidate)
+
+        self.rows[0]["grade"].update(status="error", detail="Provider error (TimeoutError)")
+        self.rows[0]["response"] = None
+        self.write_rows(self.rows)
+        self.assertEqual(load_run(self.candidate).rows["DEV-001"].failure, "provider_error")
 
     def test_policy_validates_pin_limits_and_category_threshold(self) -> None:
         policy = self.directory / "policy.json"

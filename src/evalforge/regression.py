@@ -136,10 +136,12 @@ def _observation(row: dict[str, object], case_id: str) -> Observation:
     status, failure = _outcome(row.get("grade"), case_id)
     response = row.get("response")
     if response is None:
+        if status in ("pass", "fail"):
+            raise ValueError("pass or fail grade requires a recorded response")
         response = {}
-    if not isinstance(response, dict) or (row.get("response") is not None
-                                          and response.get("case_id") != case_id):
-        raise ValueError("invalid response object or mismatched response case ID")
+    elif (not isinstance(response, dict) or response.get("case_id") != case_id
+          or not isinstance(response.get("text"), str)):
+        raise ValueError("invalid response object, response text or response case ID")
     return Observation(
         status, failure,
         _measurement(row.get("end_to_end_seconds"), "end_to_end_seconds"),
