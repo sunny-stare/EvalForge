@@ -1,0 +1,480 @@
+{
+  "version": 1,
+  "baseline_run": {
+    "run_id": "3da3fc9c084a4f74bf2161e9ca14e81a",
+    "schema_version": "0.1",
+    "provider": "replay",
+    "provider_version": "0.1.0.dev2",
+    "model": null,
+    "model_version": null,
+    "dataset_sha256": "b044b099154e2de8b3e9b61c1601d00c3029832975c8e0ebdd58c26cd0303502",
+    "config_sha256": "d953b3ba4c7a69c9b6e26165a2f3f353fc94331cfdc273364740e60d535731f7",
+    "results_sha256": "5aaf4e214ded821ee06730d185681a5a96fc1aa6f3e056439f6f8c7268c4810b",
+    "manifest_sha256": "03885739079f7bd04375a0799bf66a416ca8f9043c7cf0f0bcd9c05972b8c288"
+  },
+  "candidate_run": {
+    "run_id": "f6907ddc9576425a9d67b0463e592dfe",
+    "schema_version": "0.1",
+    "provider": "replay",
+    "provider_version": "0.1.0.dev3",
+    "model": null,
+    "model_version": null,
+    "dataset_sha256": "b044b099154e2de8b3e9b61c1601d00c3029832975c8e0ebdd58c26cd0303502",
+    "config_sha256": "eb36e04e067e99d8cfc6930b974c3efadd3f26c6ca428c6843e8f522259c16a2",
+    "results_sha256": "cc6fe6f8c0a9fe84b138f4139e5b826aae76579c74e1867705b42688aefada61",
+    "manifest_sha256": "be838a20d70b59533ff2ae8e7fe99497cd8d21455ace047d72824db4b696b5bb"
+  },
+  "overall": {
+    "baseline": {
+      "cases": 4,
+      "outcomes": {
+        "pass": 2,
+        "fail": 2,
+        "error": 0,
+        "abstain": 0,
+        "unknown": 0,
+        "invalid_grade": 0,
+        "missing_grade": 0
+      },
+      "failures": {
+        "incorrect_answer": 1,
+        "malformed_json": 1
+      },
+      "pass_rate": 0.5,
+      "error_rate": 0.0,
+      "coverage": 1.0,
+      "end_to_end_latency": {
+        "observed": 0,
+        "missing": 4,
+        "p50_seconds": null,
+        "p95_seconds": null
+      },
+      "provider_latency": {
+        "observed": 0,
+        "missing": 4,
+        "p50_seconds": null,
+        "p95_seconds": null
+      },
+      "input_tokens": {
+        "observed": 0,
+        "missing": 4,
+        "observed_total": null
+      },
+      "output_tokens": {
+        "observed": 0,
+        "missing": 4,
+        "observed_total": null
+      },
+      "cost_usd": {
+        "observed": 0,
+        "missing": 4,
+        "observed_total": null
+      },
+      "cost_per_success_usd": null
+    },
+    "candidate": {
+      "cases": 4,
+      "outcomes": {
+        "pass": 1,
+        "fail": 3,
+        "error": 0,
+        "abstain": 0,
+        "unknown": 0,
+        "invalid_grade": 0,
+        "missing_grade": 0
+      },
+      "failures": {
+        "incorrect_answer": 3
+      },
+      "pass_rate": 0.25,
+      "error_rate": 0.0,
+      "coverage": 1.0,
+      "end_to_end_latency": {
+        "observed": 0,
+        "missing": 4,
+        "p50_seconds": null,
+        "p95_seconds": null
+      },
+      "provider_latency": {
+        "observed": 0,
+        "missing": 4,
+        "p50_seconds": null,
+        "p95_seconds": null
+      },
+      "input_tokens": {
+        "observed": 0,
+        "missing": 4,
+        "observed_total": null
+      },
+      "output_tokens": {
+        "observed": 0,
+        "missing": 4,
+        "observed_total": null
+      },
+      "cost_usd": {
+        "observed": 0,
+        "missing": 4,
+        "observed_total": null
+      },
+      "cost_per_success_usd": null
+    },
+    "pass_rate_delta": -0.25,
+    "wins": 1,
+    "losses": 2,
+    "ties": 1
+  },
+  "categories": {
+    "arithmetic": {
+      "baseline": {
+        "cases": 1,
+        "outcomes": {
+          "pass": 1,
+          "fail": 0,
+          "error": 0,
+          "abstain": 0,
+          "unknown": 0,
+          "invalid_grade": 0,
+          "missing_grade": 0
+        },
+        "failures": {},
+        "pass_rate": 1.0,
+        "error_rate": 0.0,
+        "coverage": 1.0,
+        "end_to_end_latency": {
+          "observed": 0,
+          "missing": 1,
+          "p50_seconds": null,
+          "p95_seconds": null
+        },
+        "provider_latency": {
+          "observed": 0,
+          "missing": 1,
+          "p50_seconds": null,
+          "p95_seconds": null
+        },
+        "input_tokens": {
+          "observed": 0,
+          "missing": 1,
+          "observed_total": null
+        },
+        "output_tokens": {
+          "observed": 0,
+          "missing": 1,
+          "observed_total": null
+        },
+        "cost_usd": {
+          "observed": 0,
+          "missing": 1,
+          "observed_total": null
+        },
+        "cost_per_success_usd": null
+      },
+      "candidate": {
+        "cases": 1,
+        "outcomes": {
+          "pass": 0,
+          "fail": 1,
+          "error": 0,
+          "abstain": 0,
+          "unknown": 0,
+          "invalid_grade": 0,
+          "missing_grade": 0
+        },
+        "failures": {
+          "incorrect_answer": 1
+        },
+        "pass_rate": 0.0,
+        "error_rate": 0.0,
+        "coverage": 1.0,
+        "end_to_end_latency": {
+          "observed": 0,
+          "missing": 1,
+          "p50_seconds": null,
+          "p95_seconds": null
+        },
+        "provider_latency": {
+          "observed": 0,
+          "missing": 1,
+          "p50_seconds": null,
+          "p95_seconds": null
+        },
+        "input_tokens": {
+          "observed": 0,
+          "missing": 1,
+          "observed_total": null
+        },
+        "output_tokens": {
+          "observed": 0,
+          "missing": 1,
+          "observed_total": null
+        },
+        "cost_usd": {
+          "observed": 0,
+          "missing": 1,
+          "observed_total": null
+        },
+        "cost_per_success_usd": null
+      },
+      "pass_rate_delta": -1.0,
+      "wins": 0,
+      "losses": 1,
+      "ties": 0
+    },
+    "format": {
+      "baseline": {
+        "cases": 2,
+        "outcomes": {
+          "pass": 1,
+          "fail": 1,
+          "error": 0,
+          "abstain": 0,
+          "unknown": 0,
+          "invalid_grade": 0,
+          "missing_grade": 0
+        },
+        "failures": {
+          "incorrect_answer": 1
+        },
+        "pass_rate": 0.5,
+        "error_rate": 0.0,
+        "coverage": 1.0,
+        "end_to_end_latency": {
+          "observed": 0,
+          "missing": 2,
+          "p50_seconds": null,
+          "p95_seconds": null
+        },
+        "provider_latency": {
+          "observed": 0,
+          "missing": 2,
+          "p50_seconds": null,
+          "p95_seconds": null
+        },
+        "input_tokens": {
+          "observed": 0,
+          "missing": 2,
+          "observed_total": null
+        },
+        "output_tokens": {
+          "observed": 0,
+          "missing": 2,
+          "observed_total": null
+        },
+        "cost_usd": {
+          "observed": 0,
+          "missing": 2,
+          "observed_total": null
+        },
+        "cost_per_success_usd": null
+      },
+      "candidate": {
+        "cases": 2,
+        "outcomes": {
+          "pass": 0,
+          "fail": 2,
+          "error": 0,
+          "abstain": 0,
+          "unknown": 0,
+          "invalid_grade": 0,
+          "missing_grade": 0
+        },
+        "failures": {
+          "incorrect_answer": 2
+        },
+        "pass_rate": 0.0,
+        "error_rate": 0.0,
+        "coverage": 1.0,
+        "end_to_end_latency": {
+          "observed": 0,
+          "missing": 2,
+          "p50_seconds": null,
+          "p95_seconds": null
+        },
+        "provider_latency": {
+          "observed": 0,
+          "missing": 2,
+          "p50_seconds": null,
+          "p95_seconds": null
+        },
+        "input_tokens": {
+          "observed": 0,
+          "missing": 2,
+          "observed_total": null
+        },
+        "output_tokens": {
+          "observed": 0,
+          "missing": 2,
+          "observed_total": null
+        },
+        "cost_usd": {
+          "observed": 0,
+          "missing": 2,
+          "observed_total": null
+        },
+        "cost_per_success_usd": null
+      },
+      "pass_rate_delta": -0.5,
+      "wins": 0,
+      "losses": 1,
+      "ties": 1
+    },
+    "structured": {
+      "baseline": {
+        "cases": 1,
+        "outcomes": {
+          "pass": 0,
+          "fail": 1,
+          "error": 0,
+          "abstain": 0,
+          "unknown": 0,
+          "invalid_grade": 0,
+          "missing_grade": 0
+        },
+        "failures": {
+          "malformed_json": 1
+        },
+        "pass_rate": 0.0,
+        "error_rate": 0.0,
+        "coverage": 1.0,
+        "end_to_end_latency": {
+          "observed": 0,
+          "missing": 1,
+          "p50_seconds": null,
+          "p95_seconds": null
+        },
+        "provider_latency": {
+          "observed": 0,
+          "missing": 1,
+          "p50_seconds": null,
+          "p95_seconds": null
+        },
+        "input_tokens": {
+          "observed": 0,
+          "missing": 1,
+          "observed_total": null
+        },
+        "output_tokens": {
+          "observed": 0,
+          "missing": 1,
+          "observed_total": null
+        },
+        "cost_usd": {
+          "observed": 0,
+          "missing": 1,
+          "observed_total": null
+        },
+        "cost_per_success_usd": null
+      },
+      "candidate": {
+        "cases": 1,
+        "outcomes": {
+          "pass": 1,
+          "fail": 0,
+          "error": 0,
+          "abstain": 0,
+          "unknown": 0,
+          "invalid_grade": 0,
+          "missing_grade": 0
+        },
+        "failures": {},
+        "pass_rate": 1.0,
+        "error_rate": 0.0,
+        "coverage": 1.0,
+        "end_to_end_latency": {
+          "observed": 0,
+          "missing": 1,
+          "p50_seconds": null,
+          "p95_seconds": null
+        },
+        "provider_latency": {
+          "observed": 0,
+          "missing": 1,
+          "p50_seconds": null,
+          "p95_seconds": null
+        },
+        "input_tokens": {
+          "observed": 0,
+          "missing": 1,
+          "observed_total": null
+        },
+        "output_tokens": {
+          "observed": 0,
+          "missing": 1,
+          "observed_total": null
+        },
+        "cost_usd": {
+          "observed": 0,
+          "missing": 1,
+          "observed_total": null
+        },
+        "cost_per_success_usd": null
+      },
+      "pass_rate_delta": 1.0,
+      "wins": 1,
+      "losses": 0,
+      "ties": 0
+    }
+  },
+  "disagreements": [
+    {
+      "case_id": "DEV-001",
+      "category": "arithmetic",
+      "baseline": {
+        "status": "pass",
+        "failure": null
+      },
+      "candidate": {
+        "status": "fail",
+        "failure": "incorrect_answer"
+      }
+    },
+    {
+      "case_id": "DEV-003",
+      "category": "format",
+      "baseline": {
+        "status": "pass",
+        "failure": null
+      },
+      "candidate": {
+        "status": "fail",
+        "failure": "incorrect_answer"
+      }
+    },
+    {
+      "case_id": "DEV-004",
+      "category": "structured",
+      "baseline": {
+        "status": "fail",
+        "failure": "malformed_json"
+      },
+      "candidate": {
+        "status": "pass",
+        "failure": null
+      }
+    }
+  ],
+  "bootstrap": {
+    "confidence": 0.95,
+    "lower": -1.0,
+    "upper": 0.75,
+    "seed": 1729,
+    "samples": 2000,
+    "units": 4,
+    "unit": "case"
+  },
+  "group_assignments_sha256": null,
+  "thresholds": {
+    "min_pass_rate_delta": 0.0,
+    "max_error_rate": 0.0,
+    "min_coverage": 1.0
+  },
+  "passed": false,
+  "violations": [
+    {
+      "threshold": "min_pass_rate_delta",
+      "category": null,
+      "limit": 0.0,
+      "observed": -0.25
+    }
+  ]
+}

@@ -47,7 +47,8 @@ class ContractTests(unittest.TestCase):
         error = Grade("case-1", GradeStatus.ERROR, "Replay entry missing")
         self.assertEqual(error.case_id, "case-1")
         self.assertEqual(error.detail, "Replay entry missing")
-        self.assertEqual({status.value for status in GradeStatus}, {"pass", "fail", "error"})
+        self.assertEqual({status.value for status in GradeStatus},
+                         {"pass", "fail", "error", "abstain", "unknown"})
 
     def test_missing_response_metadata_is_distinct_from_zero(self) -> None:
         missing = Response("case-1", "output")

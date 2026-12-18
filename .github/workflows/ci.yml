@@ -61,6 +61,8 @@ jobs:
           PY
           "$smoke_bin/python" "$GITHUB_WORKSPACE/tests/installed_replay_smoke.py" \
             "$smoke_bin/evalforge" "$GITHUB_WORKSPACE"
+          "$smoke_bin/python" "$GITHUB_WORKSPACE/tests/installed_regression_smoke.py" \
+            "$smoke_bin/evalforge" "$GITHUB_WORKSPACE"
           "$smoke_bin/evalforge" validate-splits "$GITHUB_WORKSPACE/datasets/curated-v1-manifest.json"
           "$smoke_bin/python" -m unittest discover -s "$GITHUB_WORKSPACE/tests" -p test_openai.py -v
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

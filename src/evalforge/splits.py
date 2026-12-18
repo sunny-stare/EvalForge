@@ -1,6 +1,7 @@
 """Validate pinned development and holdout inputs before use."""
 
 import re
+from dataclasses import dataclass
 from hashlib import sha256
 from io import StringIO
 from pathlib import Path
@@ -8,15 +9,26 @@ from pathlib import Path
 from evalforge.schema import DATASET_SCHEMA_VERSION, load_json, parse_cases
 
 
+@dataclass(frozen=True, slots=True)
+class VerifiedSplit:
+    dataset_sha256: str
+    groups: dict[str, str]
+
+
 def validate_splits(path: Path) -> dict[str, int]:
     """Return case counts after verifying both splits and all group assignments."""
+    return {name: len(split.groups) for name, split in load_verified_splits(path).items()}
+
+
+def load_verified_splits(path: Path) -> dict[str, VerifiedSplit]:
+    """Load group assignments tied to verified dataset bytes."""
     try:
         return _validate(path)
     except (ValueError, RecursionError, OSError) as exc:
         raise ValueError(f"{path}: {exc}") from exc
 
 
-def _validate(path: Path) -> dict[str, int]:
+def _validate(path: Path) -> dict[str, VerifiedSplit]:
     manifest = load_json(path.read_bytes())
     if not isinstance(manifest, dict):
         raise ValueError("expected a split manifest object")
@@ -30,7 +42,7 @@ def _validate(path: Path) -> dict[str, int]:
     splits = manifest.get("splits")
     if not isinstance(splits, dict) or splits.keys() != {"development", "holdout"}:
         raise ValueError("expected development and holdout splits")
-    counts: dict[str, int] = {}
+    verified: dict[str, VerifiedSplit] = {}
     ids: set[str] = set()
     groups: set[str] = set()
     prompts: set[str] = set()
@@ -42,7 +54,8 @@ def _validate(path: Path) -> dict[str, int]:
             raise ValueError(f"{name}: path must be a sibling JSONL filename")
         dataset = path.parent / filename
         raw = dataset.read_bytes()
-        if entry.get("sha256") != sha256(raw).hexdigest():
+        dataset_hash = sha256(raw).hexdigest()
+        if entry.get("sha256") != dataset_hash:
             raise ValueError(f"{name}: dataset SHA-256 mismatch")
         try:
             cases = parse_cases(StringIO(raw.decode("utf-8"), newline=None), require_version=True)
@@ -71,5 +84,5 @@ def _validate(path: Path) -> dict[str, int]:
         ids.update(split_ids)
         groups.update(split_groups)
         prompts.update(case.prompt for case in cases)
-        counts[name] = len(cases)
-    return counts
+        verified[name] = VerifiedSplit(dataset_hash, dict(assignments))
+    return verified

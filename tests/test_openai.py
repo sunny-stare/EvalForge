@@ -269,6 +269,9 @@ class LiveTests(unittest.TestCase):
                 self.assertEqual(manifest["config_sha256"], sha256(CONFIG.read_bytes()).hexdigest())
                 self.assertEqual(manifest["results_sha256"], sha256(payload).hexdigest())
                 self.assertEqual(manifest["live"]["request_attempts"], 3)
+                for row_bytes in payload.splitlines():
+                    row = json.loads(row_bytes)
+                    self.assertGreaterEqual(row["end_to_end_seconds"], row["response"]["latency_seconds"])
                 self.assertNotIn(b"test-secret", (target / "manifest.json").read_bytes() + payload)
 
     def test_cli_requires_opt_in_and_reports_live_execution_errors(self) -> None:

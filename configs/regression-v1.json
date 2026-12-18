@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "baseline_manifest_sha256": "03885739079f7bd04375a0799bf66a416ca8f9043c7cf0f0bcd9c05972b8c288",
+  "seed": 1729,
+  "samples": 2000,
+  "thresholds": {
+    "min_pass_rate_delta": 0,
+    "max_error_rate": 0,
+    "min_coverage": 1
+  }
+}

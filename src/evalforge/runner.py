@@ -2,8 +2,9 @@
 
 from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
+from time import monotonic
 
 from evalforge.contracts import Case, Grade, GradeStatus, IncompleteResponseError, Provider, Response
 from evalforge.graders import GRADERS
@@ -14,6 +15,7 @@ from evalforge.schema import load_cases
 class CaseResult:
     response: Response | None
     grade: Grade
+    end_to_end_seconds: float | None = None
 
 
 def _error_grade(case_id: str, stage: str, exc: Exception) -> Grade:
@@ -31,10 +33,11 @@ def run(dataset: Path, provider: Provider) -> list[CaseResult]:
     return run_cases(load_cases(dataset), provider)
 
 
-def run_cases(cases: Iterable[Case], provider: Provider, *, workers: int = 1) -> list[CaseResult]:
+def run_cases(cases: Iterable[Case], provider: Provider, *, workers: int = 1,
+              measure_latency: bool = False) -> list[CaseResult]:
     plan = [(case, GRADERS[case.grader]) for case in cases]
 
-    def evaluate(index: int) -> CaseResult:
+    def execute(index: int) -> CaseResult:
         case, grader = plan[index]
         try:
             response = provider.generate(case)
@@ -47,6 +50,13 @@ def run_cases(cases: Iterable[Case], provider: Provider, *, workers: int = 1) ->
         except Exception as exc:
             grade = _error_grade(case.id, "Grader", exc)
         return CaseResult(response, grade)
+
+    def evaluate(index: int) -> CaseResult:
+        if not measure_latency:
+            return execute(index)
+        started = monotonic()
+        result = execute(index)
+        return replace(result, end_to_end_seconds=monotonic() - started)
 
     indices = range(len(plan))
     if workers == 1:

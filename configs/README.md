@@ -11,6 +11,39 @@ records their SHA-256 hashes and expected outcomes.
 | DEV-003 | Pass, normalized whitespace and case | Pass |
 | DEV-004 | Fail, malformed JSON | Pass, reordered object keys |
 
+## Regression policy version 1
+
+`regression-v1.json` pins the completed [M02 baseline](../reports/m02/baseline/manifest.json).
+To pin a new baseline, run `evalforge snapshot <run-directory>` and copy
+`manifest_sha256` to `baseline_manifest_sha256` in a new policy. The digest
+covers the complete manifest serialized as UTF-8 JSON with sorted keys, ASCII
+escapes, compact separators, and no trailing newline. The manifest binds the
+baseline's dataset, config and exact results bytes.
+
+The policy requires integer `version` 1, unsigned 64-bit integer `seed`, integer
+`samples` from 1 to 100,000, and the following `thresholds`.
+
+| Threshold | Range | Applied to |
+| --- | --- | --- |
+| `min_pass_rate_delta` | −1 to 1, required | Candidate pass rate minus baseline pass rate |
+| `min_category_pass_rate_delta` | −1 to 1, optional | The same delta within every category |
+| `max_error_rate` | 0 to 1, optional | Candidate execution error rate |
+| `min_coverage` | 0 to 1, optional | Candidate fraction graded pass or fail |
+
+Thresholds are inclusive and compare exact decimal limits against observed
+case fractions. A violation includes `limit_decimal` when the JSON report's
+numeric limit rounds the configured value. The interval is descriptive.
+Per-category comparisons and the overall interval preserve all paired cases.
+The bootstrap draws cases with replacement by default. With `--split-manifest`,
+it draws whole verified groups and divides each draw's net passes by its
+sampled case count. The interval uses nearest-rank percentiles at 2.5% and 97.5%.
+
+Latency uses nearest-rank p50 and p95 of observed durations and includes measurement
+counts. End-to-end latency starts when a case begins execution and includes
+provider retries and grading. Provider latency is reported separately when recorded.
+Token and cost totals cover observed data and display missing counts. Cost per
+successful case requires a recorded cost for every case and at least one pass.
+
 ## OpenAI live config, version 1
 
 `openai-smoke-v1.json` requires `evalforge run --live` and `OPENAI_API_KEY` in the

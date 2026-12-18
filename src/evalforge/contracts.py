@@ -46,6 +46,8 @@ class GradeStatus(StrEnum):
     PASS = "pass"
     FAIL = "fail"
     ERROR = "error"
+    ABSTAIN = "abstain"
+    UNKNOWN = "unknown"
 
 
 @dataclass(frozen=True, slots=True)
