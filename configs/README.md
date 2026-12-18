@@ -30,7 +30,9 @@ The policy requires integer `version` 1, unsigned 64-bit integer `seed`, integer
 | `max_error_rate` | 0 to 1, optional | Candidate execution error rate |
 | `min_coverage` | 0 to 1, optional | Candidate fraction graded pass or fail |
 
-Thresholds are inclusive and use observed rates. The interval is descriptive.
+Thresholds are inclusive and compare exact decimal limits against observed
+case fractions. A violation includes `limit_decimal` when the JSON report's
+numeric limit rounds the configured value. The interval is descriptive.
 Per-category comparisons and the overall interval preserve all paired cases.
 The bootstrap draws cases with replacement by default. With `--split-manifest`,
 it draws whole verified groups and divides each draw's net passes by its

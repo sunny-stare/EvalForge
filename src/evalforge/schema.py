@@ -1,6 +1,6 @@
 """Load and validate deterministic evaluation cases."""
 import json
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from pathlib import Path
 
 from evalforge.contracts import Case
@@ -24,11 +24,12 @@ def _reject_constant(value: str) -> object:
     raise ValueError(f"invalid JSON constant {value}")
 
 
-def load_json(source: str | bytes) -> object:
+def load_json(source: str | bytes, *, parse_float: Callable[[str], object] = float) -> object:
     """Decode UTF-8 JSON with unique object keys and standard constants."""
     if isinstance(source, bytes):
         source = source.decode("utf-8")
-    return json.loads(source, object_pairs_hook=_unique_keys, parse_constant=_reject_constant)
+    return json.loads(source, object_pairs_hook=_unique_keys, parse_constant=_reject_constant,
+                      parse_float=parse_float)
 
 
 def load_cases(path: Path) -> list[Case]:

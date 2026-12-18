@@ -204,3 +204,21 @@ class RegressionTests(unittest.TestCase):
             "confidence": 0.95, "lower": 0, "upper": 0, "seed": 1729,
             "samples": 2000, "units": 12, "unit": "case_group",
         })
+
+    def test_decimal_threshold_is_compared_at_its_written_precision(self) -> None:
+        self.rows[0]["grade"]["status"] = "abstain"
+        self.write_rows(self.rows)
+        policy = self.directory / "policy.json"
+        template = POLICY.read_text(encoding="utf-8")
+        policy.write_text(template.replace('"min_coverage": 1', '"min_coverage": 0.75'), encoding="utf-8")
+        self.assertTrue(regression(DATASET, BASELINE, self.candidate, policy)[1])
+
+        strict_limit = "0.75000000000000001"
+        policy.write_text(template.replace('"min_coverage": 1', f'"min_coverage": {strict_limit}'),
+                          encoding="utf-8")
+        report, passed = regression(DATASET, BASELINE, self.candidate, policy)
+        self.assertFalse(passed)
+        self.assertEqual(report["violations"], [{
+            "threshold": "min_coverage", "category": None, "limit": 0.75,
+            "limit_decimal": strict_limit, "observed": 0.75,
+        }])

@@ -4,6 +4,7 @@ import json
 import re
 from collections import defaultdict
 from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
 from fractions import Fraction
 from hashlib import sha256
 from io import StringIO
@@ -34,7 +35,7 @@ class Policy:
     baseline_manifest_sha256: str
     seed: int
     samples: int
-    thresholds: dict[str, Fraction]
+    thresholds: dict[str, Decimal]
 
 
 def _object(source: str | bytes) -> dict[str, object]:
@@ -60,7 +61,9 @@ def _checksum(value: object, field: str) -> str:
 
 def _policy(path: Path) -> Policy:
     try:
-        data = _object(path.read_bytes())
+        data = load_json(path.read_bytes(), parse_float=Decimal)
+        if not isinstance(data, dict):
+            raise ValueError("expected a JSON object")
         version = data.get("version")
         if type(version) is not int or version != 1:
             raise ValueError("version must be 1")
@@ -79,12 +82,12 @@ def _policy(path: Path) -> Policy:
             raise ValueError(f"thresholds require min_pass_rate_delta and accept only {sorted(ranges)}")
         thresholds = {}
         for name, value in limits.items():
-            if type(value) not in (int, float) or not ranges[name] <= value <= 1:
+            if type(value) not in (int, Decimal) or not ranges[name] <= value <= 1:
                 raise ValueError(f"{name} must be a number between {ranges[name]} and 1")
-            thresholds[name] = Fraction(str(value))
+            thresholds[name] = Decimal(value)
         return Policy(_checksum(data["baseline_manifest_sha256"], "baseline_manifest_sha256"),
                       seed, samples, thresholds)
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, InvalidOperation, RecursionError) as exc:
         raise ValueError(f"{path}: {exc}") from exc
 
 
@@ -217,8 +220,11 @@ def _violations(policy: Policy, baseline: Counts, candidate: Counts,
         if limit is None:
             continue
         if (observed > limit if threshold.startswith("max_") else observed < limit):
-            violations.append({"threshold": threshold, "category": category,
-                               "limit": float(limit), "observed": float(observed)})
+            violation: dict[str, object] = {"threshold": threshold, "category": category,
+                                            "limit": float(limit), "observed": float(observed)}
+            if Decimal(str(float(limit))) != limit:
+                violation["limit_decimal"] = str(limit)
+            violations.append(violation)
     return violations
 
 
