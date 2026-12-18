@@ -78,7 +78,7 @@ def record_live(dataset: Path, config_path: Path, output: Path) -> tuple[RunMeta
         raise ValueError("OPENAI_API_KEY must be set in the environment")
     provider = OpenAIProvider(config, key, initial_requests=len(cases))
     output = _claim_output(output)
-    results = run_cases(cases, provider, workers=config.concurrency)
+    results = run_cases(cases, provider, workers=config.concurrency, measure_latency=True)
     metadata = RunMetadata(
         run_id=uuid4().hex,
         schema_version="0.1",
@@ -120,6 +120,8 @@ def _write_run(output: Path, metadata: RunMetadata, results: list[CaseResult],
     with (output / results_name).open("xb") as stream:
         for result in results:
             row = asdict(result)
+            if result.end_to_end_seconds is None:
+                del row["end_to_end_seconds"]
             row.update(run_id=metadata.run_id, case_id=result.grade.case_id)
             encoded = (json.dumps(row) + "\n").encode("utf-8")
             stream.write(encoded)

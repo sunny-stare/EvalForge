@@ -10,4 +10,8 @@ include configs/README.md
 include configs/baseline-v1.json
 include configs/candidate-v1.json
 include configs/openai-smoke-v1.json
+include configs/regression-v1.json
 include tests/installed_replay_smoke.py
+include tests/installed_regression_smoke.py
+include reports/m02/baseline/manifest.json
+include reports/m02/baseline/results.jsonl

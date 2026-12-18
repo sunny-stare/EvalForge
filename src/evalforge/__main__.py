@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 from .artifacts import record_live, record_replay
+from .regression import load_run, regression
 from .schema import validate
 from .splits import validate_splits
 
@@ -22,6 +23,14 @@ def main(argv: list[str] | None = None) -> int:
     replay.add_argument("--config", type=Path, required=True, help="JSON response map or live config")
     replay.add_argument("--output", type=Path, required=True, help="new output directory")
     replay.add_argument("--live", action="store_true", help="opt in to the configured live API budget")
+    gate = commands.add_parser("regression", help="compare completed runs against a pinned baseline")
+    gate.add_argument("--dataset", type=Path, required=True)
+    gate.add_argument("--baseline", type=Path, required=True, help="baseline run directory")
+    gate.add_argument("--candidate", type=Path, required=True, help="candidate run directory")
+    gate.add_argument("--policy", type=Path, required=True, help="versioned regression policy JSON")
+    gate.add_argument("--split-manifest", type=Path, help="verified case groups for bootstrap resampling")
+    snapshot = commands.add_parser("snapshot", help="verify a run and print its baseline digest")
+    snapshot.add_argument("path", type=Path, help="completed run directory")
     args = parser.parse_args(argv)
     if args.command == "doctor":
         print(json.dumps({"project": "evalforge", "status": "offline", "evaluation_implemented": True}))
@@ -40,13 +49,20 @@ def main(argv: list[str] | None = None) -> int:
             summary = {"run_id": metadata.run_id, "manifest": str(args.output / "manifest.json")}
         elif args.command == "validate-splits":
             summary = {"splits": validate_splits(args.path), "path": str(args.path)}
+        elif args.command == "regression":
+            summary, passed = regression(args.dataset, args.baseline, args.candidate, args.policy,
+                                         args.split_manifest)
+            status = 0 if passed else 1
+        elif args.command == "snapshot":
+            summary = load_run(args.path).provenance()
         else:
             count = validate(args.path)
             summary = {"valid_records": count, "path": str(args.path)}
+        output = json.dumps(summary, allow_nan=False)
     except (OSError, ValueError) as exc:
         print(str(exc), file=sys.stderr)
         return 2
-    print(json.dumps(summary))
+    print(output)
     return status
 
 

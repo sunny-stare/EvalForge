@@ -2,7 +2,7 @@
 
 Changing a prompt or model can fix one task while breaking another. EvalForge is a Python CLI for comparing a baseline and a candidate on the same cases and inspecting where their results differ.
 
-The CLI validates JSONL datasets and runs offline evaluations against stored responses by default. M02 adds a versioned development and holdout fixture and an optional, budgeted OpenAI adapter. Each result includes a grade with the case ID and the raw response when available. A provider exception produces an error grade and execution continues with the next case.
+The CLI validates JSONL datasets, runs offline evaluations against stored responses, and checks candidates against a pinned baseline. It supports versioned development and holdout data and an optional, budgeted OpenAI adapter. Each result includes a grade with the case ID and the raw response when available. A provider exception produces an error grade and execution continues with the next case.
 
 ## Quickstart
 
@@ -47,6 +47,25 @@ must survive a system crash.
 The [replay configurations](configs/README.md) list the expected grades.
 The [M01 replay report](reports/m01/README.md) includes the recorded artifacts.
 The [M02 verification report](reports/m02/README.md) records the replay compatibility check.
+
+## Regression gate
+
+Compare the candidate replay from the quickstart with the checked-in baseline.
+
+```bash
+evalforge regression --dataset datasets/development-v1.jsonl --baseline reports/m02/baseline --candidate runs/candidate-v1 --policy configs/regression-v1.json
+```
+
+The gate verifies result checksums, the pinned baseline manifest, and identical
+dataset bytes and case IDs. It prints a JSON report with per-category outcomes,
+paired disagreements, a seeded 95% bootstrap interval, and any threshold
+violations. Exit codes are **0** for pass, **1** for a threshold violation, and
+**2** for invalid input. Pass `--split-manifest` for datasets with related cases
+so the bootstrap resamples verified groups together.
+
+Pass rate and error rate use every case as the denominator. Coverage is the
+fraction with a pass or fail grade. Error, abstention, unknown, invalid grade,
+and missing grade each have their own count. See the [regression policy](configs/README.md#regression-policy-version-1) and the [M03 replay evidence](reports/m03/README.md).
 
 ## Development and holdout cases
 
@@ -110,7 +129,7 @@ python -m build
 
 ## Design
 
-The [architecture](docs/ARCHITECTURE.md) describes how the runner will capture responses and pass them to graders. The [evaluation protocol](docs/EVALUATION_PROTOCOL.md) defines paired comparisons, reporting, and known limits.
+The [architecture](docs/ARCHITECTURE.md) describes run recording and paired analysis. The [evaluation protocol](docs/EVALUATION_PROTOCOL.md) defines paired comparisons, reporting, and known limits.
 
 ## License and provenance
 

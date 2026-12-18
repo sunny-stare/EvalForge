@@ -11,7 +11,14 @@ OpenAI config, claims a new output directory, and evaluates cases with bounded
 concurrency and a shared reservation for API attempts. It publishes the same
 artifact layout with additional live provenance. Replay remains the default.
 
-## Planned evaluation flow
+`evalforge snapshot` validates a completed artifact directory and prints the
+digest used to pin it as a baseline. `evalforge regression` verifies both runs
+against the dataset, pairs by case ID, and applies a versioned threshold policy.
+The report includes descriptive metrics, disagreements and bootstrap uncertainty.
+New live rows record elapsed provider and grading time separately from provider
+latency. Older artifacts remain readable without the additional measurement.
+
+## Evaluation flow
 
 ```mermaid
 flowchart LR
