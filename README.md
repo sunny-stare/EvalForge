@@ -4,6 +4,12 @@ Changing a prompt or model can fix one task while breaking another. EvalForge is
 
 The CLI validates JSONL datasets, runs offline evaluations against stored responses, and checks candidates against a pinned baseline. It supports versioned development and holdout data and an optional, budgeted OpenAI adapter. Each result includes a grade with the case ID and the raw response when available. A provider exception produces an error grade and execution continues with the next case.
 
+M04 introduces a Python contract for captured rubric judgments. The
+`task-fulfillment-v1` rubric evaluates required content and format and allows
+abstention when the reference is insufficient. The `structured-verdict-v1`
+parser checks the case ID, versions, verdict and reason. These judgments are
+fallible. Human calibration and CLI report integration are pending.
+
 ## Quickstart
 
 From the repository root, create a virtual environment with Python 3.11 or 3.12.
