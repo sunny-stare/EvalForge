@@ -8,7 +8,11 @@ M04 introduces a Python contract for captured rubric judgments. The
 `task-fulfillment-v1` rubric evaluates required content and format and allows
 abstention when the reference is insufficient. The `structured-verdict-v1`
 parser checks the case ID, versions, verdict and reason. These judgments are
-fallible. Human calibration and CLI report integration are pending.
+fallible. With `ReplayJudge`, a UTF-8 JSON object maps each dataset case ID to
+an entry with `response_sha256` (the lowercase SHA-256 digest of the exact
+response text encoded as UTF-8) and `judgment` (the captured verdict string).
+The case IDs must match the dataset exactly. Human calibration and CLI report
+integration are pending.
 
 ## Quickstart
 
