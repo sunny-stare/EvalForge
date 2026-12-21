@@ -22,7 +22,9 @@ def main(argv: list[str] | None = None) -> int:
     replay.add_argument("--dataset", type=Path, required=True)
     replay.add_argument("--config", type=Path, required=True, help="JSON response map or live config")
     replay.add_argument("--output", type=Path, required=True, help="new output directory")
-    replay.add_argument("--live", action="store_true", help="opt in to the configured live API budget")
+    mode = replay.add_mutually_exclusive_group()
+    mode.add_argument("--live", action="store_true", help="opt in to the configured live API budget")
+    mode.add_argument("--judge-replay", type=Path, help="grade replay responses with stored judgments")
     gate = commands.add_parser("regression", help="compare completed runs against a pinned baseline")
     gate.add_argument("--dataset", type=Path, required=True)
     gate.add_argument("--baseline", type=Path, required=True, help="baseline run directory")
@@ -45,7 +47,8 @@ def main(argv: list[str] | None = None) -> int:
             if errors:
                 status = 1
         elif args.command == "run":
-            metadata = record_replay(args.dataset, args.config, args.output)
+            metadata = record_replay(args.dataset, args.config, args.output,
+                                     judge_replay=args.judge_replay)
             summary = {"run_id": metadata.run_id, "manifest": str(args.output / "manifest.json")}
         elif args.command == "validate-splits":
             summary = {"splits": validate_splits(args.path), "path": str(args.path)}

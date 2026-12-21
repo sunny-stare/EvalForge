@@ -11,6 +11,7 @@ from uuid import uuid4
 
 from evalforge import __version__
 from evalforge.contracts import Case, GradeStatus, RunMetadata
+from evalforge.graders.judge import JUDGE_VERSION, RUBRIC_VERSION, ReplayJudge
 from evalforge.providers.openai import MAX_PROMPT_BYTES, MODEL_FAMILY, OpenAIProvider, parse_live_config
 from evalforge.providers.replay import ReplayProvider
 from evalforge.runner import CaseResult, run_cases
@@ -40,12 +41,28 @@ def _dataset_snapshot(dataset: Path) -> tuple[bytes, list[Case]]:
     return dataset_bytes, cases
 
 
-def record_replay(dataset: Path, config: Path, output: Path) -> RunMetadata:
+def record_replay(dataset: Path, config: Path, output: Path, *,
+                  judge_replay: Path | None = None) -> RunMetadata:
     """Run from byte snapshots and write artifacts into a new output directory."""
     started = datetime.now(UTC)
     dataset_bytes, cases = _dataset_snapshot(dataset)
     config_bytes = config.read_bytes()
-    results = run_cases(cases, ReplayProvider(config, source=config_bytes))
+    provider = ReplayProvider(config, source=config_bytes)
+    judge = None
+    extra: dict[str, object] | None = None
+    if judge_replay is not None:
+        judge_bytes = judge_replay.read_bytes()
+        try:
+            judge = ReplayJudge(cases, judge_bytes)
+        except ValueError as exc:
+            raise ValueError(f"{judge_replay}: {exc}") from exc
+        extra = {"judge": {
+            "mode": "replay",
+            "judge_version": JUDGE_VERSION,
+            "rubric_version": RUBRIC_VERSION,
+            "source_sha256": sha256(judge_bytes).hexdigest(),
+        }}
+    results = run_cases(cases, provider, grader_override=judge)
     metadata = RunMetadata(
         run_id=uuid4().hex,
         schema_version="0.1",
@@ -56,7 +73,7 @@ def record_replay(dataset: Path, config: Path, output: Path) -> RunMetadata:
         started_at=started,
         finished_at=datetime.now(UTC),
     )
-    _write_run(_claim_output(output), metadata, results)
+    _write_run(_claim_output(output), metadata, results, extra)
     return metadata
 
 

@@ -11,8 +11,14 @@ parser checks the case ID, versions, verdict and reason. These judgments are
 fallible. With `ReplayJudge`, a UTF-8 JSON object maps each dataset case ID to
 an entry with `response_sha256` (the lowercase SHA-256 digest of the exact
 response text encoded as UTF-8) and `judgment` (the captured verdict string).
-The case IDs must match the dataset exactly. Human calibration and CLI report
-integration are pending.
+The case IDs must match the dataset exactly. Pass `--judge-replay JUDGMENTS.json`
+to `evalforge run` to use the stored judgments for every case in an offline
+run. Without that option, the run uses each case's configured grader. The
+manifest records the rubric version, judge version and SHA-256 of the judgment
+file. Retain that file to reproduce the run. A missing or invalid judgment
+file stops the run before it writes artifacts. Invalid verdicts, response
+mismatches and missing provider responses are recorded as per-case errors
+within a completed run. Human calibration and report generation are pending.
 
 ## Quickstart
 
