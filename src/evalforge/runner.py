@@ -6,7 +6,15 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from time import monotonic
 
-from evalforge.contracts import Case, Grade, GradeStatus, IncompleteResponseError, Provider, Response
+from evalforge.contracts import (
+    Case,
+    Grade,
+    Grader,
+    GradeStatus,
+    IncompleteResponseError,
+    Provider,
+    Response,
+)
 from evalforge.graders import GRADERS
 from evalforge.schema import load_cases
 
@@ -34,8 +42,10 @@ def run(dataset: Path, provider: Provider) -> list[CaseResult]:
 
 
 def run_cases(cases: Iterable[Case], provider: Provider, *, workers: int = 1,
-              measure_latency: bool = False) -> list[CaseResult]:
-    plan = [(case, GRADERS[case.grader]) for case in cases]
+              measure_latency: bool = False,
+              grader_override: Grader | None = None) -> list[CaseResult]:
+    plan = [(case, GRADERS[case.grader] if grader_override is None else grader_override)
+            for case in cases]
 
     def execute(index: int) -> CaseResult:
         case, grader = plan[index]

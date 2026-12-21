@@ -10,6 +10,9 @@ hashes and group assignments. `evalforge run --live` preflights a versioned
 OpenAI config, claims a new output directory, and evaluates cases with bounded
 concurrency and a shared reservation for API attempts. It publishes the same
 artifact layout with additional live provenance. Replay remains the default.
+`evalforge run --judge-replay` selects stored rubric verdicts for a replay run.
+It validates judgment coverage before execution, checks the response digest for
+each case, and records the judgment source digest and versions in the manifest.
 
 `evalforge snapshot` validates a completed artifact directory and prints the
 digest used to pin it as a baseline. `evalforge regression` verifies both runs
