@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 from .artifacts import record_live, record_replay
+from .calibration import calibrate
 from .regression import load_run, regression
 from .schema import validate
 from .splits import validate_splits
@@ -33,6 +34,9 @@ def main(argv: list[str] | None = None) -> int:
     gate.add_argument("--split-manifest", type=Path, help="verified case groups for bootstrap resampling")
     snapshot = commands.add_parser("snapshot", help="verify a run and print its baseline digest")
     snapshot.add_argument("path", type=Path, help="completed run directory")
+    calibration = commands.add_parser("calibrate", help="compare a judge run with human labels")
+    calibration.add_argument("--run", type=Path, required=True, help="completed judge replay directory")
+    calibration.add_argument("--reference", type=Path, required=True, help="human label reference JSON")
     args = parser.parse_args(argv)
     if args.command == "doctor":
         print(json.dumps({"project": "evalforge", "status": "offline", "evaluation_implemented": True}))
@@ -58,6 +62,8 @@ def main(argv: list[str] | None = None) -> int:
             status = 0 if passed else 1
         elif args.command == "snapshot":
             summary = load_run(args.path).provenance()
+        elif args.command == "calibrate":
+            summary = calibrate(args.run, args.reference)
         else:
             count = validate(args.path)
             summary = {"valid_records": count, "path": str(args.path)}
