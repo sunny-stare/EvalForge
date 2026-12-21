@@ -22,6 +22,7 @@ class RecordedRun:
     manifest: dict[str, object]
     manifest_sha256: str
     rows: dict[str, Observation]
+    response_texts: dict[str, str]
 
     def provenance(self) -> dict[str, object]:
         fields = ("run_id", "schema_version", "provider", "provider_version", "model", "model_version",
@@ -176,6 +177,7 @@ def load_run(directory: Path) -> RecordedRun:
         if manifest["results_sha256"] != sha256(raw).hexdigest():
             raise ValueError("results SHA-256 mismatch")
         rows = {}
+        response_texts: dict[str, str] = {}
         for number, line in enumerate(StringIO(raw.decode("utf-8"), newline=None), 1):
             try:
                 row = _object(line)
@@ -185,12 +187,15 @@ def load_run(directory: Path) -> RecordedRun:
                 if row.get("run_id") != run_id:
                     raise ValueError("row run ID mismatch")
                 rows[case_id] = _observation(row, case_id)
+                response = row.get("response")
+                if isinstance(response, dict) and isinstance(text := response.get("text"), str):
+                    response_texts[case_id] = text
             except ValueError as exc:
                 raise ValueError(f"line {number}: {exc}") from exc
         records = manifest.get("records")
         if not rows or type(records) is not int or records != len(rows):
             raise ValueError("empty run or record count mismatch")
-        return RecordedRun(manifest, manifest_sha256, rows)
+        return RecordedRun(manifest, manifest_sha256, rows, response_texts)
     except (OSError, ValueError, RecursionError) as exc:
         raise ValueError(f"{path}: {exc}") from exc
 

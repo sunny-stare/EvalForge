@@ -18,7 +18,9 @@ manifest records the rubric version, judge version and SHA-256 of the judgment
 file. Retain that file to reproduce the run. A missing or invalid judgment
 file stops the run before it writes artifacts. Invalid verdicts, response
 mismatches and missing provider responses are recorded as per-case errors
-within a completed run. Human calibration and report generation are pending.
+within a completed run. Use `evalforge calibrate` to compare a completed
+judge replay with [independent human labels](docs/CALIBRATION.md). Report
+generation is pending.
 
 ## Quickstart
 
